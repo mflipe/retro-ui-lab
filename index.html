@@ -45,11 +45,10 @@
   --glass-shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.5);
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;padding:0;overflow:hidden}
+html,body{height:100%;height:100dvh;width:100%;margin:0;padding:0;overflow:hidden;overscroll-behavior:none;background:var(--stage-bg)}
 body{
-  background:var(--bg);color:var(--label);font-family:var(--font);font-size:16px;line-height:1.45;letter-spacing:-.012em;
+  background:var(--stage-bg);color:var(--label);font-family:var(--font);font-size:16px;line-height:1.45;letter-spacing:-.012em;
   -webkit-font-smoothing:antialiased;
-  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);
 }
 button{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 a{color:var(--accent)}
@@ -77,7 +76,7 @@ a{color:var(--accent)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ===== APP: the site IS the menu — fullscreen, no scroll ===== */
-.app{height:100dvh;display:flex;flex-direction:column;background:var(--stage-bg)}
+.app{position:fixed;inset:0;width:100vw;width:100dvw;height:100vh;height:100svh;height:100dvh;display:flex;flex-direction:column;background:var(--stage-bg);overflow:hidden}
 .topbar{
   flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--stage-bg);color:#f5f5f7;z-index:5;
@@ -99,15 +98,16 @@ a{color:var(--accent)}
   .topbar .faces .seg .sf{display:none}
   .topbar .faces .seg{padding:8px 7px;font-size:12.5px}
 }
-.stage{flex:1 1 auto;min-height:0;position:relative;background:radial-gradient(720px 480px at 50% 26%,#2c2c2e 0%,#000 70%);overflow:hidden}
-#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.stage{flex:1 1 auto;min-height:0;min-width:0;width:100%;height:100%;position:relative;background:radial-gradient(720px 480px at 50% 26%,#2c2c2e 0%,#000 70%);overflow:hidden}
+#scene{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
 .vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 140px rgba(0,0,0,.62),inset 0 0 42px rgba(0,0,0,.35);z-index:2}
 .preview{
   position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;
   width:min(680px,calc(100% - 24px));border-radius:20px;padding:12px 14px;color:var(--label);
   display:flex;align-items:center;gap:12px;
 }
-.preview .p-icon{width:46px;height:46px;flex:none;border-radius:13px;background:var(--fill-2);border:.5px solid var(--separator);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;font-family:var(--font-mono);color:var(--accent)}
+.preview .p-icon{width:52px;height:52px;flex:none;border-radius:14px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;color:#ffd60a}
+.preview .p-icon svg{width:36px;height:36px;display:block}
 .preview .p-text{flex:1 1 auto;min-width:0}
 .preview .p-kicker{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin:0}
 .preview .p-title{font-family:var(--font-display);font-size:17px;font-weight:700;letter-spacing:-.015em;margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -118,19 +118,26 @@ a{color:var(--accent)}
 .hint{margin:0;font-size:12.5px;line-height:1.4;text-align:center}
 @media(max-width:560px){.hint .kbd-hint{display:none}}
 
-/* Fallback DOM menu (no WebGL) — same 3×2 grid, same items */
-.fallback{display:none;position:absolute;inset:0;z-index:3;padding:16px 16px 118px;overflow:hidden}
+/* Fallback DOM menu (no WebGL) — same 6×4 grid (24 slots), same items */
+.fallback{display:none;position:absolute;inset:0;z-index:3;padding:calc(12px + env(safe-area-inset-top)) calc(54px + env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) calc(54px + env(safe-area-inset-left));overflow:hidden}
 .fallback.show{display:flex;flex-direction:column}
-.fallback h2{color:#f5f5f7;font-family:var(--font-display);font-size:24px;margin:4px 0 2px;text-align:center}
+.fallback h2{color:#f5f5f7;font-family:var(--font-display);font-size:22px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;text-align:center;width:100%;margin:4px auto 8px;padding:11px 14px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.22);border-radius:12px}
 .fallback .fsub{color:rgba(235,235,245,.6);font-size:13.5px;text-align:center;margin:0 0 14px}
-.fallback-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1;min-height:0}
-@media(max-width:560px){.fallback-grid{grid-template-columns:repeat(2,1fr)}}
-.fallback-grid button{border-radius:18px;background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.18);color:#f5f5f7;padding:14px;text-align:left;display:flex;flex-direction:column;gap:5px;min-height:44px;overflow:hidden;min-width:0}
-.fallback-grid button.sel{box-shadow:0 0 0 2.5px #ffd60a}
-.fallback-grid .fg-k{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#64d2ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.fallback-grid .fg-t{font-family:var(--font-display);font-size:16.5px;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.fallback-grid .fg-d{font-size:12.5px;color:rgba(235,235,245,.62);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-@media(max-width:560px){.fallback-grid .fg-t{font-size:14.5px}.fallback-grid .fg-d{-webkit-line-clamp:2;font-size:11.5px}.fallback-grid button{padding:10px}}
+.fb-peek{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:46%;min-height:120px;border-radius:10px;background:linear-gradient(180deg,rgba(58,58,60,.55),rgba(20,20,22,.65));border:1px solid rgba(255,255,255,.18);color:rgba(235,235,245,.78);display:flex;align-items:center;justify-content:center;z-index:2;padding:8px 0}
+.fb-peek span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
+.fb-peek--l{left:8px}
+.fb-peek--r{right:8px}
+.fb-peek--r span{transform:none}
+.fb-namebar{flex:none;width:100%;margin:10px auto 0;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.58);border:1px solid rgba(255,214,10,.35);color:#f5f5f7;font-weight:700;font-size:15.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){.fallback{padding:calc(12px + env(safe-area-inset-top)) calc(40px + env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) calc(40px + env(safe-area-inset-left))}.fb-peek{width:26px}.fb-peek span{font-size:10px}.fallback h2{font-size:18px}}
+.fallback-grid{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);gap:10px;width:100%;flex:1 1 auto;min-height:0;margin:0}
+.fallback-grid button{position:relative;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.13);color:#f5f5f7;padding:6px;display:flex;align-items:center;justify-content:center;min-height:44px;overflow:hidden;min-width:0}
+.fallback-grid button.sel{border-color:rgba(255,214,10,.9);box-shadow:0 0 0 2px #ffd60a,inset 0 0 0 1px rgba(0,0,0,.4),0 0 22px rgba(255,214,10,.22)}
+.fallback-grid .fg-empty{border-radius:12px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.07);min-width:0;min-height:0}
+.fallback-grid .fg-icon{display:flex;align-items:center;justify-content:center;width:100%;height:100%;pointer-events:none}
+.fallback-grid .fg-icon svg{width:min(110px,64%);height:auto;max-height:88%;display:block}
+.fallback-grid .fg-num{position:absolute;top:5px;left:7px;font-size:10px;font-weight:700;font-family:var(--font-mono);color:rgba(235,235,245,.45);pointer-events:none}
+@media(max-width:560px){.fallback-grid{gap:6px}.fallback-grid button{min-height:0;padding:3px}.fallback-grid .fg-icon svg{width:min(56px,66%)}.fallback-grid .fg-num{top:3px;left:5px;font-size:8.5px}}
 
 /* ===== SUBPAGE: modal sheet ===== */
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.52);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .24s ease}
@@ -164,6 +171,13 @@ a{color:var(--accent)}
 .sheet-foot{flex:none;padding:12px 22px calc(14px + env(safe-area-inset-bottom));border-top:.5px solid var(--separator);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .sheet-foot .src{flex:1 1 260px;font-size:12.5px;color:var(--label-3);line-height:1.45;min-width:0}
 .sheet-foot .src a{word-break:break-all}
+/* In-menu system controls (theme, faces, sound) — inside the sheet, not outside the menu */
+.sys-actions{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 14px}
+.sys-btn{min-height:48px;padding:11px 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;background:var(--fill);color:var(--label);border:.5px solid var(--separator);transition:transform .16s ease,background .16s ease}
+.sys-btn:active{transform:scale(.97)}
+.sys-btn.active{background:var(--accent);color:#fff;border-color:transparent}
+.sys-btn .sf{width:18px;height:18px}
+.sys-note{font-size:13px;color:var(--label-3);margin:0 0 12px}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;max-width:92vw;text-align:center;padding:12px 20px;border-radius:999px;font-size:14.5px;font-weight:600;color:#f5f5f7;background:linear-gradient(135deg,rgba(58,58,60,.85),rgba(28,28,30,.75));-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:.5px solid rgba(255,255,255,.3);box-shadow:0 16px 40px rgba(0,0,0,.35);transition:opacity .22s ease,transform .22s ease}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (prefers-reduced-motion:reduce){.scrim,.sheet,.toast,.btn,.segmented .seg,.page-dot{transition:none}}
@@ -187,36 +201,17 @@ a{color:var(--accent)}
 </defs></svg>
 
 <div class="app">
-  <header class="topbar">
-    <div class="brand">
-      <span class="mark"><svg class="sf"><use href="#sf-cube"/></svg></span>
-      <span><strong>Kaleido Scope</strong><span>O menu de Ocarina of Time, por dentro · 1998</span></span>
-    </div>
-    <nav class="segmented glass faces" role="tablist" aria-label="Faces do cubo — categorias">
-      <button class="seg face-tab active" data-goto="0" role="tab" aria-selected="true"><svg class="sf"><use href="#sf-grid"/></svg>O Menu</button>
-      <button class="seg face-tab" data-goto="1" role="tab" aria-selected="false"><svg class="sf"><use href="#sf-map"/></svg>Legado</button>
-      <button class="seg face-tab" data-goto="2" role="tab" aria-selected="false"><svg class="sf"><use href="#sf-game"/></svg>Remake 3D</button>
-      <button class="seg face-tab" data-goto="3" role="tab" aria-selected="false"><svg class="sf"><use href="#sf-book"/></svg>Vozes &amp; Livros</button>
-    </nav>
-    <div class="tools">
-      <div class="segmented glass themes" role="tablist" aria-label="Tema">
-        <button class="seg theme-opt active" data-theme-opt="auto" role="tab" aria-selected="true" aria-label="Tema automático"><svg class="sf"><use href="#sf-half"/></svg><span>Auto</span></button>
-        <button class="seg theme-opt" data-theme-opt="light" role="tab" aria-selected="false" aria-label="Tema claro"><svg class="sf"><use href="#sf-sun"/></svg><span>Claro</span></button>
-        <button class="seg theme-opt" data-theme-opt="dark" role="tab" aria-selected="false" aria-label="Tema escuro"><svg class="sf"><use href="#sf-moon"/></svg><span>Escuro</span></button>
-      </div>
-      <button class="iconbtn" id="aboutBtn" aria-label="Sobre este site e as fontes"><svg class="sf"><use href="#sf-info"/></svg></button>
-      <button class="iconbtn" id="muteBtn" aria-label="Silenciar sons"><svg class="sf"><use href="#sf-speaker"/></svg></button>
-    </div>
-  </header>
-
   <main class="stage" id="stage">
-    <canvas id="scene" aria-label="Interior do cubo: quatro faces ao seu redor. Deslize para se virar, toque num item para selecionar e toque de novo para abrir a subpágina."></canvas>
+    <canvas id="scene" aria-label="Interior da sala do menu: cinco faces ao seu redor. Deslize para se virar, toque num item para selecionar e toque de novo para abrir a subpágina."></canvas>
     <div class="vignette" aria-hidden="true"></div>
 
     <div class="fallback" id="fallback" aria-label="Menu em grade (WebGL indisponível)">
+      <button class="fb-peek fb-peek--l" id="fbPeekL" aria-label="Ver a face vizinha da esquerda"><span id="fbPeekLName">Vozes &amp; Livros</span></button>
+      <button class="fb-peek fb-peek--r" id="fbPeekR" aria-label="Ver a face vizinha da direita"><span id="fbPeekRName">Legado</span></button>
       <h2 id="fbTitle">O Menu</h2>
       <p class="fsub" id="fbSub">Kaleido Scope · como o menu funciona</p>
       <div class="fallback-grid" id="fallbackGrid"></div>
+      <div class="fb-namebar" id="fbName">Kaleido Scope: o nome no código</div>
     </div>
 
     <div class="preview glass" id="preview" aria-live="polite">
@@ -230,11 +225,6 @@ a{color:var(--accent)}
     </div>
 
   </main>
-
-  <footer class="bottombar">
-    <div class="dots" id="dots" aria-hidden="true"></div>
-    <p class="hint">Deslize para se virar dentro do cubo · Toque num item para selecionar, toque de novo para abrir · Toque numa parede lateral para ir até ela <span class="kbd-hint">· Q/E gira · Setas movem o cursor · Enter abre · Esc fecha</span></p>
-  </footer>
 </div>
 
 <!-- SUBPAGE SHEET -->
@@ -300,7 +290,7 @@ cruz:{face:0,num:"02",kicker:"Geometria",conf:"verificado",confLabel:"Verificado
  src:["deepwiki","resetera"]},
 grade:{face:0,num:"03",kicker:"A página de itens",conf:"verificado",confLabel:"Verificado",
  stand:"6 colunas × 4 linhas = 24 espaços, com contagem de munição e restrição de idade em cada item.",
- body:"<p>A página <strong>Select Item</strong> é uma grade de <strong>6 × 4 (24 espaços)</strong>. Cada espaço carrega a contagem de munição e as restrições de idade — há itens que só o Link criança ou só o Link adulto pode usar.</p><p>Na página de <strong>Equipamento</strong>, o jogo pré-renderiza o modelo 3D do Link com o equipamento atual (<code>Player_DrawPause</code>) — uma prévia ao vivo do personagem dentro do menu, incomum em menus de 1998. Nenhuma crítica da época elogiando especificamente essa prévia foi localizada; é uma observação sobre o código, não uma citação.</p><p>Neste site, cada face usa uma grade menor — 3 × 2 — porque cada “item” aqui é uma subpágina que precisa ser lida e tocada, não um ícone de 1998.</p>",
+ body:"<p>A página <strong>Select Item</strong> é uma grade de <strong>6 × 4 (24 espaços)</strong>. Cada espaço carrega a contagem de munição e as restrições de idade — há itens que só o Link criança ou só o Link adulto pode usar.</p><p>Na página de <strong>Equipamento</strong>, o jogo pré-renderiza o modelo 3D do Link com o equipamento atual (<code>Player_DrawPause</code>) — uma prévia ao vivo do personagem dentro do menu, incomum em menus de 1998. Nenhuma crítica da época elogiando especificamente essa prévia foi localizada; é uma observação sobre o código, não uma citação.</p><p>Neste site, cada face usa a mesma grade do original — <strong>6 colunas × 4 linhas, 24 espaços</strong>: os seis itens da categoria ocupam a primeira fileira e os demais espaços ficam vazios, como os de itens ainda não obtidos no jogo. E, como no original, cada espaço mostra <strong>só o ícone</strong>: o nome do item selecionado aparece na faixa inferior da tela, não dentro do espaço.</p>",
  src:["deepwiki"]},
 manual:{face:0,num:"04",kicker:"Fonte primária · 1998",conf:"índice",confLabel:"Fonte primária (índice)",
  stand:"O manual de 1998 descreve o comportamento do menu — sem justificar o desenho dele em nenhuma linha.",
@@ -391,12 +381,38 @@ fora:{face:3,num:"05",kicker:"Fora da Nintendo",conf:"índice",confLabel:"Via í
 abertas:{face:3,num:"06",kicker:"Perguntas abertas",conf:"aberto",confLabel:"Não verificado",
  stand:"O que a pesquisa não conseguiu verificar — dito plainamente, sem enfeite.",
  body:"<ul><li><strong>Motivo do desenho do cubo</strong> — nenhuma fonte de desenvolvedor encontrada. Quem o desenhou e por quê (controle, transição 3D, memória, legibilidade) seguem sem resposta pública.</li><li><strong>Autoria</strong> — nenhuma fonte nomeia o desenhista do menu.</li><li><strong>Memória/legibilidade</strong> — nenhuma fonte liga o cubo aos limites de memória do N64 ou a metas de leitura. Nenhuma crítica contemporânea específica à legibilidade, às fontes ou aos ícones em baixa resolução foi localizada.</li><li><strong>Imprensa da época</strong> — cobertura do menu especificamente em Edge, Nintendo Dream ou Nintendo Power não foi localizada; exigiria acesso a arquivos físicos de revistas. As entrevistas de Nintendo Power (13 nov. 1998) e Nintendo Online Magazine (1º ago. 1998) foram lidas e <strong>não mencionam o menu</strong>.</li><li><strong>Art &amp; Artifacts / Nintendo Dream</strong> — não confirmado se contêm algum esboço do menu.</li><li><strong>Influência fora de Zelda</strong> — nenhuma documentada; só recriação por fãs.</li><li><strong>Análise formal de UX</strong> — nenhuma encontrada; o registro é jornalístico e de comunidade.</li><li><strong>Botões de troca de página</strong> — manual diz Z/R; a descompilação diz L/R ou D-pad. Divergência menor, sem resolução aqui.</li><li><strong>Remake de Switch 2 (2026)</strong> — confirmado que há menu de pausa e que a troca de itens foi facilitada; se alguma apresentação de cubo giratório sobrevive nele <strong>não foi estabelecido</strong>.</li></ul><p class='dim'>Um alerta de fonte: um blog de baixa qualidade afirma que Aonuma “pediu desculpas” pelo Water Temple em várias entrevistas, sem citar nenhuma. Nas fontes verificadas, Aonuma fala em “desejo de longa data” e “osso na garganta” — <strong>não é um pedido de desculpas</strong>, e a afirmação do blog não deve ser repetida.</p>",
- src:["iwataDev","askDev"]}
+ src:["iwataDev","askDev"]},
+
+/* ---------- FACE 4 · SISTEMA (o que antes ficava fora do menu) ---------- */
+tema:{face:4,num:"01",kicker:"Ajuste · Tema",conf:"verificado",confLabel:"Função do site",
+ stand:"A seleção de tema morava na barra de cima, fora do menu. Agora é um item daqui de dentro.",
+ body:"<p>Escolha como as subpáginas e os vidros deste site se apresentam. A escolha vale na hora, sem sair do menu:</p><div class='sys-actions' role='group' aria-label='Tema'><button class='sys-btn' data-theme-choice='auto'><svg class='sf'><use href='#sf-half'/></svg>Automático</button><button class='sys-btn' data-theme-choice='light'><svg class='sf'><use href='#sf-sun'/></svg>Claro</button><button class='sys-btn' data-theme-choice='dark'><svg class='sf'><use href='#sf-moon'/></svg>Escuro</button></div><p class='sys-note'><strong>Automático</strong> segue a aparência do aparelho. <strong>Claro</strong> e <strong>Escuro</strong> fixam a escolha enquanto você navega. O palco do menu — o interior do cubo — é escuro por natureza, como no jogo; o tema muda as subpáginas, os vidros e os textos.</p>",
+ src:[]},
+abas:{face:4,num:"02",kicker:"Navegação · Faces",conf:"verificado",confLabel:"Função do site",
+ stand:"Os nomes das abas moravam na barra de cima. Agora vivem aqui — e nas placas de título de cada face.",
+ body:"<p>Este site tem <strong>cinco faces</strong> ao seu redor, e cada uma é um menu por categoria. Toque numa face para se virar até ela — ou deslize, use Q/E, ou toque numa parede vizinha:</p><div class='sys-actions' role='group' aria-label='Ir para uma face'><button class='sys-btn' data-goto-face='0'>O Menu</button><button class='sys-btn' data-goto-face='1'>Legado</button><button class='sys-btn' data-goto-face='2'>Remake 3D</button><button class='sys-btn' data-goto-face='3'>Vozes &amp; Livros</button><button class='sys-btn' data-goto-face='4'>Sistema</button></div><ul><li><strong>O Menu</strong> — o Kaleido Scope por dentro: geometria, grade, manual e a pergunta sem resposta.</li><li><strong>Legado</strong> — quem manteve o cubo (só Majora's Mask) e quem o abandonou, jogo a jogo.</li><li><strong>Remake 3D</strong> — como a Grezzo substituiu o cubo pela tela de toque em 2011.</li><li><strong>Vozes &amp; Livros</strong> — o que os desenvolvedores disseram, os artbooks e as perguntas abertas.</li><li><strong>Sistema</strong> — esta face: tema, sons, ajuda, sobre e fontes. Tudo o que antes ficava fora do menu.</li></ul>",
+ src:[]},
+sonsItem:{face:4,num:"03",kicker:"Ajuste · Sons",conf:"verificado",confLabel:"Função do site",
+ stand:"O botão de som morava na barra de cima, fora do menu. Agora é um item daqui de dentro.",
+ body:"<p>Cada gesto neste menu tem um som próprio — passo do cursor, giro da sala, confirmação, erro — sintetizado na hora com Web Audio, sem nenhuma amostra original do jogo. Se preferir silêncio:</p><div class='sys-actions'><button class='sys-btn' data-sound-toggle='1'><svg class='sf'><use href='#sf-speaker'/></svg><span data-sound-label>Silenciar os sons</span></button></div><p class='sys-note'>O ajuste vale enquanto você navega por aqui. Toque de novo para reativar — um som curto confirma.</p>",
+ src:[]},
+ajuda:{face:4,num:"04",kicker:"Ajuda · Como usar",conf:"verificado",confLabel:"Função do site",
+ stand:"Esta era a mensagem do rodapé do site. Ela virou um item do menu — onde sempre deveria ter estado.",
+ body:"<p>Deslize para se virar dentro do cubo · Toque num item para selecionar, toque de novo para abrir · Toque numa parede lateral para ir até ela · Q/E gira · Setas movem o cursor · Enter abre · Esc fecha.</p><ul><li><strong>Virar de face:</strong> deslize para os lados, toque numa parede vizinha (ou nas faixas laterais, sem WebGL) ou use as teclas Q e E. Um controle de videogame conectado também gira com os ombros.</li><li><strong>Selecionar:</strong> toque num ícone da grade 6 × 4. O cursor de cantos amarelos marca o item, e o nome dele aparece na faixa inferior da face — como no jogo. Espaços vazios respondem com som de erro: são os itens ainda não obtidos.</li><li><strong>Abrir:</strong> toque de novo no item selecionado, ou no botão Abrir da faixa de prévia. A subpágina abre por cima do menu; o menu em si nunca rola.</li><li><strong>Fechar:</strong> botão de fechar, toque fora da subpágina ou tecla Esc — você volta exatamente ao item onde estava.</li></ul>",
+ src:[]},
+sobre:{face:4,num:"05",kicker:"Informações extras",conf:"verificado",confLabel:"Função do site",
+ stand:"O botão de informações morava na barra de cima, fora do menu. Agora é um item daqui de dentro.",
+ body:"",
+ src:[]},
+fontes:{face:4,num:"06",kicker:"Informações extras",conf:"verificado",confLabel:"Função do site",
+ stand:"Como ler os selos de cada item — e de onde vem o que este site afirma.",
+ body:"<p><strong>Como ler os selos:</strong> <em>Verificado</em> = a fonte foi aberta e lida por completo na pesquisa de 2026-12-06. <em>Fonte primária / Via índice</em> = a afirmação repousa em trecho de busca ou transcrição, sem leitura completa da página. <em>Não verificado</em> = a pesquisa não encontrou fonte — e o item diz isso em vez de inventar uma resposta.</p><p><strong>Clean-room:</strong> código, textos das faces, ícones e sons (sintetizados com Web Audio) são originais deste projeto. Nenhum asset, arte ou amostra da Nintendo é usado. <em>The Legend of Zelda</em> e <em>Ocarina of Time</em> são marcas de seus detentores, citadas apenas para análise e crítica. Projeto educacional e documental, sem afiliação com a Nintendo ou com a Apple; HIG e Liquid Glass são referências de design adotadas na interface.</p><p>Cada subpágina de conteúdo traz as próprias fontes ao pé, com o endereço completo. A documentação mais completa do menu original é o código descompilado do projeto zeldaret/oot — ele documenta a <strong>implementação</strong>, não a intenção.</p>",
+ src:[]}
 };
 
 var ABOUT={
  stand:"Este site é o próprio objeto de estudo: um menu de pausa em tela cheia, sem rolagem, cujos itens são as subpáginas.",
- body:"<p>Você está dentro de um cubo de quatro faces — <strong>O Menu, Legado, Remake 3D e Vozes &amp; Livros</strong> — como no menu de pausa de <em>The Legend of Zelda: Ocarina of Time</em> (Nintendo EAD, N64, Japão 21 nov. 1998 / América do Norte 23 nov. 1998; produtor Shigeru Miyamoto; cinco diretores: Toru Osawa, Yoichi Yamada, Eiji Aonuma, Yoshiaki Koizumi e Toshio Iwawaki). Cada face é um menu por categoria; cada item abre uma subpágina nesta janela. O menu em si não rola — nem na vertical, nem na horizontal; só o texto longo das subpáginas rola, aqui dentro.</p><p><strong>Como ler os selos:</strong> <em>Verificado</em> = a fonte foi aberta e lida por completo na pesquisa de 2026-12-06. <em>Fonte primária / Via índice</em> = a afirmação repousa em trecho de busca ou transcrição, sem leitura completa da página. <em>Não verificado</em> = a pesquisa não encontrou fonte — e o item diz isso em vez de inventar uma resposta.</p><p><strong>Clean-room:</strong> código, textos das faces, ícones e sons (sintetizados com Web Audio) são originais deste projeto. Nenhum asset, arte ou amostra da Nintendo é usado. <em>The Legend of Zelda</em> e <em>Ocarina of Time</em> são marcas de seus detentores, citadas apenas para análise e crítica. Projeto educacional e documental, sem afiliação com a Nintendo ou com a Apple; HIG e Liquid Glass são referências de design adotadas na interface.</p>",
+ body:"<p>Você está dentro de uma sala de cinco faces — <strong>O Menu, Legado, Remake 3D, Vozes &amp; Livros e Sistema</strong> — como no menu de pausa de <em>The Legend of Zelda: Ocarina of Time</em> (Nintendo EAD, N64, Japão 21 nov. 1998 / América do Norte 23 nov. 1998; produtor Shigeru Miyamoto; cinco diretores: Toru Osawa, Yoichi Yamada, Eiji Aonuma, Yoshiaki Koizumi e Toshio Iwawaki). Cada face é um menu por categoria; cada item abre uma subpágina nesta janela. O menu em si não rola — nem na vertical, nem na horizontal; só o texto longo das subpáginas rola, aqui dentro.</p><p><strong>Como ler os selos:</strong> <em>Verificado</em> = a fonte foi aberta e lida por completo na pesquisa de 2026-12-06. <em>Fonte primária / Via índice</em> = a afirmação repousa em trecho de busca ou transcrição, sem leitura completa da página. <em>Não verificado</em> = a pesquisa não encontrou fonte — e o item diz isso em vez de inventar uma resposta.</p><p><strong>Clean-room:</strong> código, textos das faces, ícones e sons (sintetizados com Web Audio) são originais deste projeto. Nenhum asset, arte ou amostra da Nintendo é usado. <em>The Legend of Zelda</em> e <em>Ocarina of Time</em> são marcas de seus detentores, citadas apenas para análise e crítica. Projeto educacional e documental, sem afiliação com a Nintendo ou com a Apple; HIG e Liquid Glass são referências de design adotadas na interface.</p>",
  src:[]
 };
 
@@ -404,9 +420,65 @@ var FACES=[
  {id:"menu",title:"O Menu",sub:"Kaleido Scope · como o menu funciona",items:["kaleido","cruz","grade","manual","porque","sons"]},
  {id:"legado",title:"Legado",sub:"Quem manteve o cubo — e quem o abandonou",items:["majoras","windwaker","twilight","skyward","botw","switch2"]},
  {id:"remake",title:"Remake 3D",sub:"Ocarina of Time 3D · Grezzo · 2011",items:["toque","botas","botoes","cantos","naoport","atrito"]},
- {id:"vozes",title:"Vozes & Livros",sub:"O que foi dito — e o que continua aberto",items:["aonuma11","aonuma26","koizumi","artbooks","fora","abertas"]}
+ {id:"vozes",title:"Vozes & Livros",sub:"O que foi dito — e o que continua aberto",items:["aonuma11","aonuma26","koizumi","artbooks","fora","abertas"]},
+ {id:"sistema",title:"Sistema",sub:"Tema, faces, sons, ajuda e informações",items:["tema","abas","sonsItem","ajuda","sobre","fontes"]}
 ];
-var COLS=3;
+var COLS=6,ROWS=4,SLOTS=COLS*ROWS;
+
+/* ============================================================
+   ICONS — one drawn emblem per item, like the original menu:
+   the grid shows icons only; the selected item's name appears
+   in the bar below (preview / bottom name plate), never on a card.
+   Paths live in a 48×48 box, stroked; "f" paths are filled dots.
+   ============================================================ */
+function circ(cx,cy,r){return "M"+(cx-r)+" "+cy+" a"+r+" "+r+" 0 1 0 "+(2*r)+" 0 a"+r+" "+r+" 0 1 0 "+(-2*r)+" 0";}
+var ICONS={
+kaleido:{c:"#ffd60a",p:["M24 5 L41 35 L7 35 Z","M24 5 L24 35","M15.5 35 L24 19 L32.5 35","M7 35 L41 35"]},
+cruz:{c:"#64d2ff",p:["M19 19 h10 v10 h-10 Z","M19 4 h10 v10 h-10 Z","M19 34 h10 v10 h-10 Z","M4 19 h10 v10 H4 Z","M34 19 h10 v10 h-10 Z"]},
+grade:{c:"#30d158",p:["M6 9 h36 v30 H6 Z","M15 9 v30","M24 9 v30","M33 9 v30","M6 19 h36","M6 29 h36"]},
+manual:{c:"#ffb340",p:["M11 5 h21 a5 5 0 0 1 5 5 v33 H16 a5 5 0 0 1 -5 -5 Z","M11 5 v33","M19 14 h11","M19 21 h11","M19 28 h8"]},
+porque:{c:"#ff9f0a",p:["M24 5 L40 13 v21 L24 43 L8 34 V13 Z","M8 13 L24 21 L40 13","M24 21 v22","M21.5 28 a3.2 3.2 0 1 1 4.8 2.9 c-1.4.6-2.3 1.2-2.3 3.1"],f:[circ(24,38.5,1.7)]},
+sons:{c:"#ff6482",p:["M7 19 h6 L23 10 v28 L13 29 H7 Z","M29 18 a9 9 0 0 1 0 12","M33.5 13.5 a15 15 0 0 1 0 21"]},
+majoras:{c:"#ff6961",p:["M24 43 C14 35 8 27 8 18 C8 11 13 6.5 18.5 9 L24 13.5 L29.5 9 C35 6.5 40 11 40 18 C40 27 34 35 24 43 Z","M10.5 11.5 L4 3","M37.5 11.5 L44 3",circ(17.5,22,3),circ(30.5,22,3),"M19 32 a7 5 0 0 0 10 0"]},
+windwaker:{c:"#64d2ff",p:["M25 5 v27","M25 5 L38 29 H25 Z","M22.5 13 L12 29 h10.5 Z","M6 36 h36 l-4.5 6.5 h-27 Z"]},
+twilight:{c:"#e8c476",p:[circ(24,24,17),circ(24,24,6.5),"M24 7 v5","M24 36 v5","M7 24 h5","M36 24 h5","M12 12 l3.5 3.5","M32.5 32.5 L36 36","M36 12 l-3.5 3.5","M15.5 32.5 L12 36"]},
+skyward:{c:"#7dd3fc",p:["M24 3 L28 10 v16 h-8 V10 Z","M15 29.5 h18","M24 29.5 V38",circ(24,41.5,2.2),"M8 16 a15 12 0 0 1 5-6","M40 16 a15 12 0 0 0 -5-6"]},
+botw:{c:"#30d158",p:["M4 35 L16 17 L23 27 L29.5 13 L44 35 Z","M4 41 h40",circ(36.5,9.5,3.8)]},
+switch2:{c:"#ff9f0a",p:["M4 24 h40","M9 17.5 h9 v13 H9 Z","M20 17.5 h9 v13 h-9 Z","M32 17.5 h9 v13 h-9 Z"]},
+toque:{c:"#64d2ff",p:["M15 3 h18 v42 H15 Z","M21 40.5 h6",circ(24,26,5.5),circ(24,26,10.5)]},
+botas:{c:"#b8b8be",p:["M18 4 v19 L10.5 32 a5.5 5.5 0 0 0 4.3 8.5 H31 a3 3 0 0 0 3-3 V4 Z","M10.5 37.5 H34","M18 15 h16","M18 23 h16"]},
+botoes:{c:"#ffd60a",p:[circ(24,11,5),circ(37,24,5),circ(24,37,5),circ(11,24,5)]},
+cantos:{c:"#30d158",p:["M14 6 H6 v8","M34 6 h8 v8","M42 34 v8 h-8","M14 42 H6 v-8"]},
+naoport:{c:"#64d2ff",p:["M41 19 a17 17 0 0 0 -28-9","M13 2 v8 h8","M7 29 a17 17 0 0 0 28 9","M35 46 v-8 h-8"]},
+atrito:{c:"#ff6961",p:["M11 15 a16 16 0 0 1 25 3","M37 33 a16 16 0 0 1 -25-3","M36 8 v10 H26","M12 40 V30 h10","M21 18 v12","M27 18 v12"]},
+aonuma11:{c:"#64d2ff",p:["M6 7 h36 v23 H25 L14 41 V30 H6 Z","M13 15.5 h22","M13 22.5 h14"]},
+aonuma26:{c:"#ffd60a",p:["M6 5 h36 v19 H25 L14 34 V24 H6 Z","M13 12 h22","M13 18.5 h13","M33 33 a7.5 7.5 0 1 1 -2.2 5.2","M31 31.5 v6 h-6"]},
+koizumi:{c:"#30d158",p:[circ(24,11,6),"M12.5 41 a11.5 9 0 0 1 23 0",circ(8.5,19,4),circ(39.5,19,4),"M1.5 38 a8 6.5 0 0 1 9-5.5","M46.5 38 a8 6.5 0 0 0 -9-5.5"]},
+artbooks:{c:"#ffb340",p:["M24 12 C19 8 13 6.5 6 6.5 V37 c7 0 13 1.5 18 5.5 5-4 11-5.5 18-5.5 V6.5 C35 6.5 29 8 24 12 Z","M24 12 v30","M10 27 l4.5-5.5 L19 26"]},
+fora:{c:"#64d2ff",p:[circ(24,24,17),"M7 24 h34","M24 7 c6.5 5.5 6.5 28.5 0 34","M24 7 c-6.5 5.5-6.5 28.5 0 34","M39.5 3.5 l1.6 3.4 3.4 1.6 -3.4 1.6 -1.6 3.4 -1.6-3.4 -3.4-1.6 3.4-1.6 Z"]},
+abertas:{c:"#ff6961",p:[circ(20,20,11),"M28.5 28.5 L42 42","M16.8 17.5 a3.6 3.6 0 1 1 5.2 3.1 c-1.5.7-2.6 1.3-2.6 3.2"],f:[circ(19.8,27.5,1.7)]},
+tema:{c:"#ffd60a",p:[circ(24,24,16),"M24 8 a16 16 0 0 1 0 32 Z"]},
+abas:{c:"#64d2ff",p:["M4 24 h11","M33 24 h11","M15 10 h18 v28 H15 Z","M20 24 h8"]},
+sonsItem:{c:"#ff6482",p:["M7 19 h6 L23 10 v28 L13 29 H7 Z","M29 18 a9 9 0 0 1 0 12","M33.5 13.5 a15 15 0 0 1 0 21"]},
+ajuda:{c:"#30d158",p:[circ(24,24,17),"M18.5 18 a6 6 0 1 1 8.4 5.4 c-1.9.9-3 1.7-3 4.1"],f:[circ(23.9,34.5,1.9)]},
+sobre:{c:"#64d2ff",p:[circ(24,24,17),"M24 21 v12"],f:[circ(24,14.5,2)]},
+fontes:{c:"#ffb340",p:["M11 5 h21 a5 5 0 0 1 5 5 v33 H16 a5 5 0 0 1 -5 -5 Z","M11 5 v33","M19 14 h11","M19 21 h11","M19 28 h8"]}
+};
+function iconOf(id){return ICONS[id]||ICONS.grade;}
+function iconSVG(id){
+  var ic=iconOf(id),s="";
+  ic.p.forEach(function(d){s+='<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';});
+  (ic.f||[]).forEach(function(d){s+='<path d="'+d+'" fill="currentColor" stroke="none"/>';});
+  return '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+s+"</svg>";
+}
+function drawIcon(ctx,id,cx,cy,size){
+  var ic=iconOf(id),s=size/48;
+  ctx.save();ctx.translate(cx-size/2,cy-size/2);ctx.scale(s,s);
+  ctx.strokeStyle=ic.c;ctx.lineWidth=2.6;ctx.lineCap="round";ctx.lineJoin="round";
+  ic.p.forEach(function(d){ctx.stroke(new Path2D(d));});
+  if(ic.f){ctx.fillStyle=ic.c;ic.f.forEach(function(d){ctx.fill(new Path2D(d));});}
+  ctx.restore();
+}
 
 /* ---------- AUDIO ---------- */
 var actx=null,muted=false;
@@ -418,8 +490,8 @@ var SFX={cursor:function(){tone(880,.06,"square",.05);},ok:function(){tone(660,.
 /* ---------- STATE ---------- */
 var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var step=0,targetRot=0,curRot=0,wobble=0;
-var cursors={menu:4,legado:0,remake:0,vozes:0};
-function faceIdx(){return ((step%4)+4)%4;}
+var cursors={menu:4,legado:0,remake:0,vozes:0,sistema:0};
+function faceIdx(){return ((step%FACES.length)+FACES.length)%FACES.length;}
 function face(){return FACES[faceIdx()];}
 function curId(){return face().items[cursors[face().id]];}
 function curArt(){return ARTICLES[curId()];}
@@ -431,12 +503,10 @@ function confChip(a){var cls=a.conf==="verificado"?"chip--ok":(a.conf==="aberto"
 
 function updatePanel(){
   var f=face(),a=curArt(),fi=faceIdx();
-  document.getElementById("pIcon").textContent=a.num;
+  var pIcon=document.getElementById("pIcon");pIcon.innerHTML=iconSVG(curId());pIcon.style.color=iconOf(curId()).c;
   document.getElementById("pKicker").textContent=f.title+" · "+a.kicker;
   document.getElementById("pTitle").textContent=titleOf(curId());
   document.getElementById("pDesc").textContent=a.stand;
-  document.querySelectorAll(".face-tab").forEach(function(b,i){var on=i===fi;b.classList.toggle("active",on);b.setAttribute("aria-selected",on?"true":"false");});
-  document.querySelectorAll(".page-dot").forEach(function(d,i){d.classList.toggle("active",i===fi);});
   var fb=document.getElementById("fallback");
   if(fb.classList.contains("show")) buildFallback();
 }
@@ -444,22 +514,30 @@ function titleOf(id){
   return {kaleido:"Kaleido Scope: o nome no código",cruz:"A cruz no espaço",grade:"A grade 6 × 4 e o Link em 3D",manual:"O manual de 1998",porque:"Por que um cubo?",sons:"Sons, memória e listas",
   majoras:"Majora's Mask manteve",windwaker:"Wind Waker: duas telas",twilight:"Twilight Princess: o círculo",skyward:"Skyward Sword: sem pausa",botw:"Breath of the Wild: abas planas",switch2:"Switch 2 (2026): a barra horizontal",
   toque:"A tela de toque permanente",botas:"As botas viraram item",botoes:"Seis botões → quatro",cantos:"Botões nos quatro cantos",naoport:"“Não é um port”",atrito:"O atrito original: três botões C",
-  aonuma11:"Aonuma, 2011: 13 anos de desejo",aonuma26:"Aonuma, 2026: 28 anos depois",koizumi:"A equipe original não falou do menu",artbooks:"Artbooks: nenhum esboço",fora:"Fora de Zelda: só fãs recriam",abertas:"Perguntas abertas"}[id]||id;
+  aonuma11:"Aonuma, 2011: 13 anos de desejo",aonuma26:"Aonuma, 2026: 28 anos depois",koizumi:"A equipe original não falou do menu",artbooks:"Artbooks: nenhum esboço",fora:"Fora de Zelda: só fãs recriam",abertas:"Perguntas abertas",
+  tema:"Tema: Automático, Claro ou Escuro",abas:"As faces do menu",sonsItem:"Sons do menu",ajuda:"Como usar este menu",sobre:"Sobre este site",fontes:"Fontes e método"}[id]||id;
 }
-var dotsWrap=document.getElementById("dots");
-FACES.forEach(function(f,i){var b=document.createElement("button");b.className="page-dot"+(i===0?" active":"");b.setAttribute("aria-label","Ir para "+f.title);b.addEventListener("click",function(){gotoFace(i);});dotsWrap.appendChild(b);});
-dotsWrap.setAttribute("aria-hidden","false");
-
 /* ---------- FALLBACK GRID ---------- */
 function buildFallback(){
-  var f=face();
+  var f=face(),fi=faceIdx();
   document.getElementById("fbTitle").textContent=f.title;
   document.getElementById("fbSub").textContent=f.sub;
+  /* neighbouring faces peeking at the side edges, as in the reference */
+  document.getElementById("fbPeekLName").textContent=FACES[(fi+FACES.length-1)%FACES.length].title;
+  document.getElementById("fbPeekRName").textContent=FACES[(fi+1)%FACES.length].title;
+  document.getElementById("fbPeekL").setAttribute("aria-label","Ir para a face vizinha: "+FACES[(fi+FACES.length-1)%FACES.length].title);
+  document.getElementById("fbPeekR").setAttribute("aria-label","Ir para a face vizinha: "+FACES[(fi+1)%FACES.length].title);
+  /* bottom bar: the selected item's title, as in the original's lower plaque */
+  document.getElementById("fbName").textContent=titleOf(f.items[cursors[f.id]]);
   var g=document.getElementById("fallbackGrid");g.innerHTML="";
   f.items.forEach(function(id,idx){var a=ARTICLES[id];var b=document.createElement("button");if(idx===cursors[f.id])b.className="sel";
-    b.innerHTML='<span class="fg-k">'+a.num+" · "+a.kicker+'</span><span class="fg-t">'+titleOf(id)+'</span><span class="fg-d">'+a.stand+'</span>';
+    b.setAttribute("aria-label",titleOf(id));b.title=titleOf(id);
+    b.innerHTML='<span class="fg-num">'+a.num+'</span><span class="fg-icon" style="color:'+iconOf(id).c+'">'+iconSVG(id)+'</span><span class="sr-only">'+titleOf(id)+'</span>';
     b.addEventListener("click",function(){selectIndex(idx);});g.appendChild(b);});
+  for(var e=f.items.length;e<SLOTS;e++){var empty=document.createElement("div");empty.className="fg-empty";empty.setAttribute("aria-hidden","true");g.appendChild(empty);}
 }
+document.getElementById("fbPeekL").addEventListener("click",function(){rotate(-1);});
+document.getElementById("fbPeekR").addEventListener("click",function(){rotate(1);});
 
 /* ---------- CANVAS TEXTURES ---------- */
 function makeCanvas(){var c=document.createElement("canvas");c.width=1024;c.height=1024;return c;}
@@ -470,30 +548,51 @@ function drawBase(ctx,title,subtitle){
   ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=4;rr(ctx,22,22,980,980,36);ctx.stroke();
   ctx.strokeStyle="rgba(255,255,255,.10)";ctx.lineWidth=2;rr(ctx,40,40,944,944,28);ctx.stroke();
   var hl=ctx.createLinearGradient(0,0,0,300);hl.addColorStop(0,"rgba(255,255,255,.14)");hl.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=hl;rr(ctx,22,22,980,300,36);ctx.fill();
-  ctx.fillStyle="#f5f5f7";ctx.font="700 60px -apple-system,'Helvetica Neue',sans-serif";ctx.textAlign="center";ctx.fillText(title,512,128);
-  ctx.fillStyle="rgba(235,235,245,.6)";ctx.font="500 29px -apple-system,'Helvetica Neue',sans-serif";ctx.fillText(subtitle,512,176);
-  ctx.fillStyle="#0a84ff";rr(ctx,462,200,100,6,3);ctx.fill();
+  /* title bar across the top of the face, like the original's "SELECT ITEM" plaque */
+  ctx.fillStyle="rgba(0,0,0,.48)";rr(ctx,52,48,920,104,16);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.30)";ctx.lineWidth=2.5;rr(ctx,52,48,920,104,16);ctx.stroke();
+  ctx.fillStyle="#f5f5f7";ctx.font="700 55px -apple-system,'Helvetica Neue',sans-serif";ctx.textAlign="center";ctx.fillText(title.toUpperCase(),512,121);
+  ctx.fillStyle="rgba(235,235,245,.6)";ctx.font="500 29px -apple-system,'Helvetica Neue',sans-serif";ctx.fillText(subtitle,512,192);
+  ctx.fillStyle="#0a84ff";rr(ctx,462,208,100,6,3);ctx.fill();
 }
-function drawCursor(ctx,x,y,w,h,t){var p=reduceMotion?5:6+Math.sin(t*.006)*3;ctx.save();ctx.shadowColor="rgba(255,214,10,.8)";ctx.shadowBlur=18;ctx.strokeStyle="#ffd60a";ctx.lineWidth=7;rr(ctx,x-p,y-p,w+p*2,h+p*2,20);ctx.stroke();ctx.restore();}
-function cellRect(i){var cols=3,cw=272,ch=318,gap=22,x0=(1024-(cols*cw+(cols-1)*gap))/2,y0=246;var col=i%cols,row=Math.floor(i/cols);return{x:x0+col*(cw+gap),y:y0+row*(ch+gap),w:cw,h:ch};}
+function drawCursor(ctx,x,y,w,h,t){
+  /* OoT-style cursor: four flashing corner brackets, not a filled card outline */
+  var p=reduceMotion?4:5+Math.sin(t*.006)*3,L=34;
+  ctx.save();ctx.shadowColor="rgba(255,214,10,.85)";ctx.shadowBlur=16;ctx.strokeStyle="#ffd60a";ctx.lineWidth=8;ctx.lineCap="round";
+  ctx.beginPath();
+  ctx.moveTo(x-p,y-p+L);ctx.lineTo(x-p,y-p);ctx.lineTo(x-p+L,y-p);
+  ctx.moveTo(x+w+p-L,y-p);ctx.lineTo(x+w+p,y-p);ctx.lineTo(x+w+p,y-p+L);
+  ctx.moveTo(x+w+p,y+h+p-L);ctx.lineTo(x+w+p,y+h+p);ctx.lineTo(x+w+p-L,y+h+p);
+  ctx.moveTo(x-p+L,y+h+p);ctx.lineTo(x-p,y+h+p);ctx.lineTo(x-p,y+h+p-L);
+  ctx.stroke();ctx.restore();
+}
+function cellRect(i){var cw=140,ch=118,gapX=16,gapY=14,x0=(1024-(COLS*cw+(COLS-1)*gapX))/2,y0=232;var col=i%COLS,row=Math.floor(i/COLS);return{x:x0+col*(cw+gapX),y:y0+row*(ch+gapY),w:cw,h:ch};}
 function drawFace(ctx,t,f,cur){
   drawBase(ctx,f.title,f.sub);
+  /* the full 6×4 grid of the original: 24 slots, most of them empty */
+  for(var s=0;s<SLOTS;s++){
+    var er=cellRect(s),filled=s<f.items.length;
+    ctx.fillStyle=filled?"rgba(255,255,255,.03)":"rgba(0,0,0,.18)";rr(ctx,er.x,er.y,er.w,er.h,12);ctx.fill();
+    ctx.strokeStyle=filled?"rgba(255,255,255,.13)":"rgba(255,255,255,.07)";ctx.lineWidth=2;rr(ctx,er.x,er.y,er.w,er.h,12);ctx.stroke();
+  }
   f.items.forEach(function(id,i){
     var a=ARTICLES[id],r=cellRect(i);
-    ctx.fillStyle="rgba(255,255,255,.07)";rr(ctx,r.x,r.y,r.w,r.h,22);ctx.fill();
-    ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=2.5;rr(ctx,r.x,r.y,r.w,r.h,22);ctx.stroke();
-    ctx.fillStyle="rgba(255,255,255,.10)";rr(ctx,r.x+6,r.y+6,r.w-12,r.h*.34,16);ctx.fill();
-    ctx.fillStyle="#0a84ff";ctx.beginPath();ctx.arc(r.x+44,r.y+44,25,0,7);ctx.fill();
-    ctx.fillStyle="#fff";ctx.font="700 24px ui-monospace,Menlo,monospace";ctx.textAlign="center";ctx.fillText(a.num,r.x+44,r.y+52);
-    ctx.fillStyle=a.conf==="verificado"?"#30d158":(a.conf==="aberto"?"#ff6961":"#ffd60a");
-    ctx.font="700 20px -apple-system,'Helvetica Neue',sans-serif";ctx.textAlign="left";
-    ctx.fillText(a.kicker.toUpperCase().slice(0,20),r.x+82,r.y+52);
-    ctx.fillStyle="#f5f5f7";ctx.font="700 33px -apple-system,'Helvetica Neue',sans-serif";
-    wrap(ctx,titleOf(id),r.x+22,r.y+118,r.w-44,40,3);
-    ctx.fillStyle="rgba(235,235,245,.62)";ctx.font="24px -apple-system,'Helvetica Neue',sans-serif";
-    wrap(ctx,a.stand,r.x+22,r.y+248,r.w-44,31,2);
+    /* bare slot, as in the original: the icon alone inside */
+    ctx.save();ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=10;ctx.shadowOffsetY=4;
+    drawIcon(ctx,id,r.x+r.w/2,r.y+r.h/2,76);
+    ctx.restore();
+    ctx.fillStyle="rgba(235,235,245,.42)";ctx.font="700 15px ui-monospace,Menlo,monospace";ctx.textAlign="left";
+    ctx.fillText(a.num,r.x+10,r.y+22);
     if(i===cur)drawCursor(ctx,r.x,r.y,r.w,r.h,t);
   });
+  /* bottom bar, like the original's lower plaque: it shows the selected item's title — nothing else */
+  var selId=f.items[cur],sel=ARTICLES[selId];
+  ctx.fillStyle="rgba(0,0,0,.62)";rr(ctx,72,812,880,98,16);ctx.fill();
+  ctx.strokeStyle="rgba(255,214,10,.42)";ctx.lineWidth=2.5;rr(ctx,72,812,880,98,16);ctx.stroke();
+  ctx.fillStyle="#f5f5f7";ctx.font="700 37px -apple-system,'Helvetica Neue',sans-serif";ctx.textAlign="center";
+  ctx.fillText(titleOf(selId),512,862);
+  ctx.fillStyle=iconOf(selId).c;ctx.font="700 21px -apple-system,'Helvetica Neue',sans-serif";
+  ctx.fillText((sel.kicker+" · "+sel.confLabel).toUpperCase(),512,890);
 }
 function drawDecor(ctx,label){var g=ctx.createLinearGradient(0,0,0,1024);g.addColorStop(0,"#232325");g.addColorStop(1,"#101011");ctx.fillStyle=g;ctx.fillRect(0,0,1024,1024);ctx.strokeStyle="rgba(255,255,255,.24)";ctx.lineWidth=4;rr(ctx,24,24,976,976,36);ctx.stroke();ctx.fillStyle="#ffd60a";ctx.font="110px sans-serif";ctx.textAlign="center";ctx.fillText("◆",512,520);ctx.font="600 32px -apple-system,'Helvetica Neue',sans-serif";ctx.fillStyle="rgba(235,235,245,.6)";ctx.fillText(label,512,606);}
 var canvases={},textures={};
@@ -506,14 +605,20 @@ Object.keys(canvases).forEach(function(k){redraw(k,0);});
 var renderer=null,scene,camera,room,threeOK=false,walls={},wallMeshes=[];
 try{
   var cvs=document.getElementById("scene");
-  renderer=new THREE.WebGLRenderer({canvas:cvs,antialias:true,alpha:true});
+  renderer=new THREE.WebGLRenderer({canvas:cvs,antialias:true,alpha:false});
+  renderer.setClearColor(0x0b0b0d,1);
   scene=new THREE.Scene();
   camera=new THREE.PerspectiveCamera(72,1,.1,100);camera.position.set(0,0,0);
   function tex(id){var t=new THREE.CanvasTexture(canvases[id]);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;textures[id]=t;return new THREE.MeshBasicMaterial({map:t});}
   room=new THREE.Group();scene.add(room);
   var D=3;
   function wall(id,x,y,z,rx,ry){var m=new THREE.Mesh(new THREE.PlaneGeometry(D*2,D*2),tex(id));m.position.set(x,y,z);m.rotation.set(rx,ry,0);room.add(m);walls[id]=m;wallMeshes.push(m);return m;}
-  wall("menu",0,0,-D,0,0);wall("legado",D,0,0,0,-Math.PI/2);wall("remake",0,0,D,0,Math.PI);wall("vozes",-D,0,0,0,Math.PI/2);wall("top",0,D,0,Math.PI/2,0);wall("bottom",0,-D,0,-Math.PI/2,0);
+  /* five faces around the viewer — the four content faces plus Sistema.
+     A pentagonal room: each square wall sits at distance Dp so the walls meet. */
+  var Dp=D/Math.tan(Math.PI/FACES.length);
+  FACES.forEach(function(f,i){var ang=i*(Math.PI*2/FACES.length);wall(f.id,Math.sin(ang)*Dp,0,-Math.cos(ang)*Dp,0,-ang);});
+  function cap(id,y,rx){var m=new THREE.Mesh(new THREE.PlaneGeometry(30,30),tex(id));m.position.set(0,y,0);m.rotation.set(rx,0,0);room.add(m);walls[id]=m;wallMeshes.push(m);}
+  cap("top",D,Math.PI/2);cap("bottom",-D,-Math.PI/2);
   threeOK=true;
 }catch(e){threeOK=false;}
 if(!threeOK){
@@ -521,15 +626,35 @@ if(!threeOK){
   document.getElementById("fallback").classList.add("show");
   buildFallback();
 }
-function resize(){if(!threeOK)return;var st=document.getElementById("stage"),w=st.clientWidth,h=st.clientHeight;renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));camera.aspect=w/h;var vfov=72;if(camera.aspect<1.15)vfov=Math.min(102,2*Math.atan(.9325/Math.max(camera.aspect,.5))*180/Math.PI);camera.fov=vfov;camera.updateProjectionMatrix();}
+function resize(){
+  var st=document.getElementById("stage");if(!st)return;
+  var r=st.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
+  if(!threeOK)return;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h;
+  /* Fill the whole screen, per device: the face ahead fills the screen's
+     short axis edge to edge — full height in landscape, full width in
+     portrait — and the neighbouring faces plus the ceiling/floor caps
+     fill whatever remains, so no part of the display is ever left empty,
+     whatever the device's aspect ratio or orientation. Dp is the wall
+     distance set when the room was built (D / tan(π/5)); the 0.995
+     factor overfills by a hair so no hairline gap shows at the edges. */
+  var fillTan=(3*0.995)/(3/Math.tan(Math.PI/FACES.length));
+  var tanV=camera.aspect>=1?fillTan:fillTan/Math.max(camera.aspect,.4);
+  camera.fov=Math.max(48,Math.min(124,2*Math.atan(tanV)*180/Math.PI));
+  camera.updateProjectionMatrix();
+}
 window.addEventListener("resize",resize);
+window.addEventListener("orientationchange",function(){setTimeout(resize,60);setTimeout(resize,350);});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",resize);
 var lastDraw=0;
 function animate(t){requestAnimationFrame(animate);var diff=targetRot-curRot;curRot+=diff*(reduceMotion?.35:.14);if(threeOK){room.rotation.y=curRot+(reduceMotion?0:Math.sin(t*.02)*wobble*.04);camera.rotation.y=reduceMotion?0:Math.sin(t*.0005)*.025;camera.position.y=reduceMotion?0:Math.sin(t*.0012)*.04;wobble*=.94;if(t-lastDraw>140){lastDraw=t;redraw(face().id,t);}renderer.render(scene,camera);}pollGamepad();}
 resize();updatePanel();requestAnimationFrame(animate);
 
 /* ---------- NAVIGATION ---------- */
-function rotate(dir){ac();step+=dir;targetRot=step*(Math.PI/2);wobble=1;SFX.rotate();updatePanel();}
-function gotoFace(i){var cur=faceIdx();if(i===cur)return;var d=i-cur;if(d>2)d-=4;if(d<-2)d+=4;ac();step+=d;targetRot=step*(Math.PI/2);wobble=1;SFX.rotate();updatePanel();}
+function rotate(dir){ac();step+=dir;targetRot=step*(Math.PI*2/FACES.length);wobble=1;SFX.rotate();updatePanel();}
+function gotoFace(i){var cur=faceIdx();if(i===cur)return;var n=FACES.length,d=i-cur;if(d>n/2)d-=n;if(d<-n/2)d+=n;ac();step+=d;targetRot=step*(Math.PI*2/FACES.length);wobble=1;SFX.rotate();updatePanel();}
 function moveCursor(dir){ac();var f=face(),idx=cursors[f.id],ni=idx;if(dir==="left")ni=idx%COLS===0?idx:idx-1;if(dir==="right")ni=idx%COLS===COLS-1?idx:idx+1;if(dir==="up")ni=idx-COLS>=0?idx-COLS:idx;if(dir==="down")ni=idx+COLS<f.items.length?idx+COLS:idx;
   if(f.id==="menu"||true){if(dir==="left"&&idx%COLS===0){rotate(-1);return;}if(dir==="right"&&idx%COLS===COLS-1){rotate(1);return;}}
   if(ni===idx){SFX.error();return;}cursors[f.id]=ni;SFX.cursor();redraw(f.id,performance.now());updatePanel();}
@@ -543,18 +668,28 @@ function openArticle(id){
   document.getElementById("sheetKicker").innerHTML='<span class="chip">'+FACES[a.face].title+'</span>'+confChip(a)+'<span class="chip">'+a.kicker+'</span>';
   document.getElementById("sheetTitle").textContent=titleOf(id);
   document.getElementById("sheetStand").textContent=a.stand;
-  document.getElementById("sheetBody").innerHTML=a.body;
-  document.getElementById("sheetSource").innerHTML=sourceHTML(a.src);
+  document.getElementById("sheetBody").innerHTML=(id==="sobre")?ABOUT.body:a.body;
+  document.getElementById("sheetSource").innerHTML=(id==="sobre")?"Pesquisa: deep dive sobre o menu de pausa de Ocarina of Time, com fontes verificadas em 2026-12-06 (Iwata Asks, Ask the Developer, manuais, descompilação zeldaret/oot e imprensa de games). Cada subpágina traz suas fontes ao pé.":sourceHTML(a.src);
+  wireSheetActions();
   showSheet();
 }
-function openAbout(){
-  ac();SFX.open();
-  document.getElementById("sheetKicker").innerHTML='<span class="chip">Sobre</span><span class="chip">Método e fontes</span>';
-  document.getElementById("sheetTitle").textContent="O site é o menu";
-  document.getElementById("sheetStand").textContent=ABOUT.stand;
-  document.getElementById("sheetBody").innerHTML=ABOUT.body;
-  document.getElementById("sheetSource").innerHTML="Pesquisa: deep dive sobre o menu de pausa de Ocarina of Time, com fontes verificadas em 2026-12-06 (Iwata Asks, Ask the Developer, manuais, descompilação zeldaret/oot e imprensa de games). Cada subpágina traz suas fontes ao pé.";
-  showSheet();
+/* Controls that used to live outside the menu now act from inside the sheet */
+function currentTheme(){return document.documentElement.getAttribute("data-theme")||"auto";}
+function setTheme(v){
+  if(v==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",v);
+  document.querySelectorAll("[data-theme-choice]").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-theme-choice")===currentTheme());});
+  toast(v==="auto"?"Tema automático — segue o aparelho.":v==="light"?"Tema claro.":"Tema escuro.");
+}
+function setMuted(m){
+  muted=m;
+  document.querySelectorAll("[data-sound-label]").forEach(function(s){s.textContent=muted?"Ativar os sons":"Silenciar os sons";});
+  if(!muted){ac();SFX.ok();}
+}
+function wireSheetActions(){
+  var body=document.getElementById("sheetBody");
+  body.querySelectorAll("[data-theme-choice]").forEach(function(b){if(b.getAttribute("data-theme-choice")===currentTheme())b.classList.add("active");b.addEventListener("click",function(){setTheme(b.getAttribute("data-theme-choice"));});});
+  body.querySelectorAll("[data-sound-toggle]").forEach(function(b){var lbl=b.querySelector("[data-sound-label]");if(lbl)lbl.textContent=muted?"Ativar os sons":"Silenciar os sons";b.addEventListener("click",function(){setMuted(!muted);toast(muted?"Sons desligados.":"Sons ligados.");});});
+  body.querySelectorAll("[data-goto-face]").forEach(function(b){b.addEventListener("click",function(){var i=parseInt(b.getAttribute("data-goto-face"),10);closeSheet();setTimeout(function(){gotoFace(i);},60);});});
 }
 function showSheet(){lastFocus=document.activeElement;sheet.hidden=false;requestAnimationFrame(function(){sheet.classList.add("open");scrim.classList.add("open");});sheetOpen=true;document.getElementById("sheetBody").scrollTop=0;document.getElementById("sheetClose").focus();}
 function closeSheet(){if(!sheetOpen)return;ac();SFX.back();sheet.classList.remove("open");scrim.classList.remove("open");sheetOpen=false;setTimeout(function(){sheet.hidden=true;},240);if(lastFocus&&lastFocus.focus)lastFocus.focus();}
@@ -562,7 +697,6 @@ document.getElementById("sheetClose").addEventListener("click",closeSheet);
 document.getElementById("sheetBack").addEventListener("click",closeSheet);
 scrim.addEventListener("click",closeSheet);
 document.getElementById("openBtn").addEventListener("click",function(){openArticle(curId());});
-document.getElementById("aboutBtn").addEventListener("click",openAbout);
 
 /* ---------- TOUCH on the cube ---------- */
 function handleTap(cx,cy){
@@ -577,16 +711,13 @@ function handleTap(cx,cy){
   if(id!==f.id){gotoFace(FACES.map(function(x){return x.id;}).indexOf(id));return;}
   var uv=hits[0].uv;if(!uv)return;
   var tx=uv.x*1024,ty=(1-uv.y)*1024,idx=-1;
-  for(var i=0;i<6;i++){var r=cellRect(i);if(tx>=r.x&&tx<=r.x+r.w&&ty>=r.y&&ty<=r.y+r.h){idx=i;break;}}
-  if(idx>=0)selectIndex(idx);
+  for(var i=0;i<SLOTS;i++){var r=cellRect(i);if(tx>=r.x&&tx<=r.x+r.w&&ty>=r.y&&ty<=r.y+r.h){idx=i;break;}}
+  if(idx>=0&&idx<f.items.length)selectIndex(idx);
+  else if(idx>=f.items.length){ac();SFX.error();toast("Espaço vazio — como um item ainda não obtido.");}
 }
 var stage=document.getElementById("stage"),px=null,py=null;
 stage.addEventListener("pointerdown",function(e){if(e.target.closest(".preview"))return;px=e.clientX;py=e.clientY;ac();});
 stage.addEventListener("pointerup",function(e){if(px===null)return;if(e.target.closest(".preview")){px=null;return;}var dx=e.clientX-px,dy=e.clientY-py;px=null;py=null;if(dx>48)rotate(-1);else if(dx<-48)rotate(1);else if(Math.abs(dx)<12&&Math.abs(dy)<12)handleTap(e.clientX,e.clientY);});
-
-document.querySelectorAll("[data-goto]").forEach(function(b){b.addEventListener("click",function(){gotoFace(parseInt(b.getAttribute("data-goto"),10));});});
-var muteBtn=document.getElementById("muteBtn");
-muteBtn.addEventListener("click",function(){muted=!muted;muteBtn.innerHTML='<svg class="sf"><use href="#sf-'+(muted?"speaker-slash":"speaker")+'"/></svg>';muteBtn.setAttribute("aria-label",muted?"Ativar sons":"Silenciar sons");if(!muted){ac();SFX.ok();}});
 
 document.addEventListener("keydown",function(e){
   if(sheetOpen){if(e.key==="Escape")closeSheet();return;}
@@ -599,9 +730,6 @@ document.addEventListener("keydown",function(e){
   else if(e.key==="Enter"){openArticle(curId());}
   else if(e.key==="Escape"){toast("Você já está no menu — ele é o site inteiro.");}
 });
-
-/* ---------- THEME ---------- */
-document.querySelectorAll(".theme-opt").forEach(function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-theme-opt");if(v==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",v);document.querySelectorAll(".theme-opt").forEach(function(x){var on=x===b;x.classList.toggle("active",on);x.setAttribute("aria-selected",on?"true":"false");});toast(v==="auto"?"Tema automático — segue o aparelho.":v==="light"?"Tema claro.":"Tema escuro.");});});
 
 /* ---------- GAMEPAD (extra) ---------- */
 var gpPrev={};
