@@ -8,15 +8,21 @@ envelheceu mal — e reconstruir a experiência com código próprio.
 ## Protótipo: Menu de Pausa 3D
 
 O primeiro protótipo simula o menu de pausa de *Ocarina of Time* (Nintendo 64,
-1998): um cubo com quatro faces — Itens, Mapa, Equipamento e Missão — visto
-**por dentro**, com a câmera no centro do cubo. Girar o menu é virar-se para a
-parede ao lado.
+1998) — e o site **é** o próprio menu: tela cheia, sem rolagem, com a câmera
+**dentro** do cubo. Cada face é um menu por categoria — **O Menu, Legado,
+Remake 3D e Vozes & Livros** — e cada item abre uma subpágina (em folha
+modal) com um deep dive pesquisado sobre aquele menu: o Kaleido Scope, a
+linhagem nos Zeldas seguintes, o remake de 3DS que abandonou o cubo, falas
+verificadas dos desenvolvedores e os artbooks. Onde não há fonte, o site diz
+que não se sabe, em vez de inventar.
 
 - **Tecnologia:** Three.js (vendado em `vendor/`, sem depender de CDN), Web Audio API
 - **Navegação:** toque (deslize, abas e toque direto nas paredes do cubo),
   teclado e gamepad
 - **Design:** Apple HIG, Liquid Glass, ícones no estilo SF Symbols e Atomic Design
 - **Tema:** Automático (segue o aparelho), Claro e Escuro
+- **Conteúdo:** 24 subpáginas com selo de certeza (Verificado / Via índice /
+  Não verificado) e fontes com URLs
 
 Abra `index.html` num navegador ou sirva a pasta com qualquer servidor estático:
 
