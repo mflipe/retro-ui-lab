@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Protótipo Menu de Pausa 3D — Dentro do Cubo</title>
+<script src="vendor/three.min.js"></script>
+<style>
+/* ============================================================
+   DESIGN TOKENS — Apple HIG semantic colours
+   Light / Dark follow the system (prefers-color-scheme).
+   No hard-coded page colours outside this block.
+   ============================================================ */
+:root{
+  color-scheme:light dark;
+  --bg:#f5f5f7;
+  --bg-elevated:#ffffff;
+  --label:#1d1d1f;
+  --label-2:rgba(60,60,67,.72);
+  --label-3:rgba(60,60,67,.48);
+  --separator:rgba(60,60,67,.14);
+  --fill:rgba(120,120,128,.12);
+  --fill-2:rgba(120,120,128,.08);
+  --accent:#0071e3;
+  --accent-press:#0060c9;
+  --green:#248a3d;
+  --red:#d70015;
+  --yellow:#b25000;
+  /* Liquid Glass material (light) */
+  --glass:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.42) 55%,rgba(255,255,255,.55));
+  --glass-strong:linear-gradient(135deg,rgba(255,255,255,.86),rgba(255,255,255,.62));
+  --glass-edge:rgba(255,255,255,.75);
+  --glass-edge-2:rgba(0,0,0,.06);
+  --glass-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 32px rgba(0,0,0,.10);
+  --glass-blur:blur(22px) saturate(180%);
+  --stage-bg:#101012;
+  --radius-card:28px;
+  --radius-inner:18px;
+  --radius-pill:999px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000;
+    --bg-elevated:#1c1c1e;
+    --label:#f5f5f7;
+    --label-2:rgba(235,235,245,.66);
+    --label-3:rgba(235,235,245,.42);
+    --separator:rgba(84,84,88,.55);
+    --fill:rgba(120,120,128,.24);
+    --fill-2:rgba(120,120,128,.16);
+    --accent:#2997ff;
+    --accent-press:#409cff;
+    --green:#30d158;
+    --red:#ff453a;
+    --yellow:#ffd60a;
+    --glass:linear-gradient(135deg,rgba(58,58,60,.62),rgba(28,28,30,.44) 55%,rgba(44,44,46,.55));
+    --glass-strong:linear-gradient(135deg,rgba(72,72,74,.78),rgba(28,28,30,.66));
+    --glass-edge:rgba(255,255,255,.28);
+    --glass-edge-2:rgba(255,255,255,.08);
+    --glass-shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.45);
+    --stage-bg:#000000;
+  }
+}
+/* Manual theme override — set by the theme selector (data-theme on <html>).
+   "Automático" removes the attribute and the system scheme above applies. */
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#000000;
+  --bg-elevated:#1c1c1e;
+  --label:#f5f5f7;
+  --label-2:rgba(235,235,245,.66);
+  --label-3:rgba(235,235,245,.42);
+  --separator:rgba(84,84,88,.55);
+  --fill:rgba(120,120,128,.24);
+  --fill-2:rgba(120,120,128,.16);
+  --accent:#2997ff;
+  --accent-press:#409cff;
+  --green:#30d158;
+  --red:#ff453a;
+  --yellow:#ffd60a;
+  --glass:linear-gradient(135deg,rgba(58,58,60,.62),rgba(28,28,30,.44) 55%,rgba(44,44,46,.55));
+  --glass-strong:linear-gradient(135deg,rgba(72,72,74,.78),rgba(28,28,30,.66));
+  --glass-edge:rgba(255,255,255,.28);
+  --glass-edge-2:rgba(255,255,255,.08);
+  --glass-shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.45);
+  --stage-bg:#000000;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--label);
+  font-family:var(--font);font-size:17px;line-height:1.47;
+  letter-spacing:-.012em;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+::selection{background:var(--accent);color:#fff}
+
+/* ============================================================
+   ATOMS
+   .sf (SF Symbol-style vector glyph) · .btn · .chip · .bar
+   .kbd · .page-dot · .icon-tile
+   SF Symbols are rendered as inline SVG symbols in the
+   system's symbol weight / optical-size style — the web
+   equivalent of <Image systemName:> — so every glyph shares
+   one stroke, one cap height and one baseline.
+   ============================================================ */
+.sf{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-4px}
+.sf--sm{width:16px;height:16px}
+.sf--lg{width:26px;height:26px}
+.sf--fill{fill:currentColor;stroke:none}
+
+.btn{
+  min-height:44px;min-width:44px;padding:10px 18px;border-radius:var(--radius-pill);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-size:15px;font-weight:600;letter-spacing:-.01em;
+  transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn--glass{
+  background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border:.5px solid var(--glass-edge);box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-edge),inset 0 -1px 0 var(--glass-edge-2);
+  color:var(--label);
+}
+.btn--accent{background:var(--accent);color:#fff;border:.5px solid transparent;box-shadow:0 8px 20px rgba(0,113,227,.28)}
+.btn--accent:active{background:var(--accent-press)}
+.btn--round{width:52px;height:52px;padding:0;border-radius:50%}
+
+.chip{
+  display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:4px 11px;
+  border-radius:var(--radius-pill);background:var(--fill-2);color:var(--label-2);
+  font-size:13px;font-weight:500;white-space:nowrap;
+}
+.chip .sf{width:14px;height:14px;vertical-align:-2px}
+
+.bar{height:8px;border-radius:var(--radius-pill);background:var(--fill);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:var(--radius-pill);background:var(--accent);transition:width .35s ease}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+kbd{
+  font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--label-2);
+  background:var(--fill-2);border:1px solid var(--separator);border-bottom-width:2px;
+  border-radius:6px;padding:1px 6px;white-space:nowrap;
+}
+.page-dot{width:7px;height:7px;min-height:7px;border-radius:50%;background:var(--label-3);padding:0;transition:all .25s ease}
+.page-dot.active{width:22px;border-radius:var(--radius-pill);background:var(--label)}
+.icon-tile{
+  width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border:.5px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-edge);font-size:26px;line-height:1;
+}
+
+/* ============================================================
+   MOLECULES
+   .glass (Liquid Glass material) · .segmented (face tabs)
+   .stage-hint · .detail · .log-row
+   Liquid Glass = translucent material + blur + saturation,
+   a bright specular edge on the light side, a soft contact
+   shadow, and content that stays legible over anything
+   scrolling beneath it (HIG: Materials).
+   ============================================================ */
+.glass{
+  position:relative;
+  background:var(--glass);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border:.5px solid var(--glass-edge);
+  box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-edge),inset 0 -1px 0 var(--glass-edge-2);
+}
+.glass::before{ /* specular highlight — light refracting on the top edge */
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 42%);
+  opacity:.55;
+}
+@media (prefers-color-scheme:dark){.glass::before{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 42%)}}
+:root[data-theme="dark"] .glass::before{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 42%)}
+
+.segmented{
+  display:flex;gap:2px;padding:3px;border-radius:var(--radius-pill);max-width:100%;
+}
+.segmented .seg{
+  min-height:44px;padding:8px 14px;border-radius:var(--radius-pill);flex:1 1 auto;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font-size:14px;font-weight:600;color:var(--label-2);white-space:nowrap;
+  transition:background .2s ease,color .2s ease,box-shadow .2s ease;
+}
+.segmented .seg .sf{width:18px;height:18px}
+.segmented .seg.active{
+  background:var(--bg-elevated);color:var(--label);
+  box-shadow:0 1px 4px rgba(0,0,0,.14),0 4px 14px rgba(0,0,0,.08),inset 0 1px 0 var(--glass-edge);
+}
+@media (prefers-color-scheme:dark){.segmented .seg.active{background:rgba(99,99,102,.85)}}
+:root[data-theme="dark"] .segmented .seg.active{background:rgba(99,99,102,.85)}
+@media(max-width:560px){.segmented .seg{padding:8px 9px;font-size:13px}.segmented .seg .sf{display:none}}
+
+.stage-hint{
+  margin:0;padding:2px 16px 16px;background:var(--stage-bg);
+  color:rgba(235,235,245,.66);font-size:13px;line-height:1.55;text-align:center;
+}
+
+.detail{border-radius:var(--radius-inner);padding:18px}
+.detail-name{font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:-.02em;margin:10px 0 0}
+.detail-desc{color:var(--label-2);font-size:15px;line-height:1.5;margin:6px 0 0}
+.detail-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+
+.log-row{
+  padding:9px 12px;border-radius:12px;background:var(--fill-2);
+  font-size:14px;color:var(--label);line-height:1.4;
+}
+
+/* ============================================================
+   ORGANISMS
+   .stage (the cube room) · .inspector
+   .card · .showcase (atomic catalogue)
+   ============================================================ */
+.stage{border-radius:var(--radius-card);overflow:hidden;background:var(--stage-bg);color:#f5f5f7}
+.stage-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:12px;background:var(--stage-bg);
+}
+.stage-head .segmented{flex:1 1 420px;--glass:linear-gradient(135deg,rgba(58,58,60,.72),rgba(28,28,30,.55));--glass-edge:rgba(255,255,255,.22);--bg-elevated:#48484a;--label:#f5f5f7;--label-2:rgba(235,235,245,.66);color:#f5f5f7}
+.canvas-wrap{position:relative;background:radial-gradient(640px 420px at 50% 28%,#2c2c2e 0%,#000 68%);aspect-ratio:1/.92;min-height:340px;touch-action:pan-y}
+@media(max-width:520px){.canvas-wrap{aspect-ratio:1/1.05;min-height:320px}}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 140px rgba(0,0,0,.62),inset 0 0 42px rgba(0,0,0,.35);z-index:2}
+.page-control{display:flex;gap:7px;justify-content:center;align-items:center;padding:12px;background:var(--stage-bg)}
+.page-control .page-dot{background:rgba(235,235,245,.32)}
+.page-control .page-dot.active{background:#f5f5f7}
+
+.inspector{border-radius:var(--radius-card);padding:22px}
+.inspector h2{font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.022em;margin:0}
+.inspector .sub{color:var(--label-2);font-size:14px;margin:4px 0 16px;line-height:1.45}
+.stat{margin-top:16px}
+.stat-row{display:flex;justify-content:space-between;font-size:13px;font-weight:500;margin-bottom:6px}
+.stat-row span:last-child{color:var(--label-2);font-variant-numeric:tabular-nums}
+.log{margin-top:18px;border-top:.5px solid var(--separator);padding-top:14px}
+.log h3{font-size:13px;font-weight:600;color:var(--label-2);margin:0 0 10px}
+.log ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;max-height:168px;overflow:auto}
+.fineprint{font-size:13px;color:var(--label-2);margin:14px 0 0;line-height:1.5}
+
+.card{border-radius:var(--radius-card);padding:24px}
+.card h2{font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0 0 10px}
+.card h3{font-size:16px;font-weight:700;margin:20px 0 6px}
+.card p{font-size:15px;color:var(--label-2);line-height:1.55;margin:0 0 8px}
+.card p strong,.card li strong{color:var(--label)}
+.card ul{margin:8px 0;padding-left:20px;display:grid;gap:7px}
+.card li{font-size:15px;color:var(--label-2);line-height:1.5}
+.card .source{font-size:13px;color:var(--label-3);margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+th,td{text-align:left;padding:10px 8px;border-bottom:.5px solid var(--separator);vertical-align:top;line-height:1.45}
+th{color:var(--label-2);font-weight:600;font-size:12px;letter-spacing:.02em}
+td:first-child{font-weight:600;white-space:nowrap}
+code{font-family:var(--font-mono);font-size:13px;background:var(--fill-2);padding:1px 6px;border-radius:6px}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:560px){.table-scroll table{min-width:520px}}
+
+.showcase-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+@media(max-width:900px){.showcase-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.showcase-grid{grid-template-columns:1fr}}
+.showcase-cell{border-radius:var(--radius-inner);padding:16px;background:var(--fill-2)}
+.showcase-cell h4{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+.showcase-cell .sc-name{font-size:15px;font-weight:700;margin:0 0 6px}
+.showcase-cell p{font-size:13px;color:var(--label-2);margin:0;line-height:1.5}
+.showcase-demo{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.mini-grid{display:grid;grid-template-columns:repeat(4,34px);gap:5px}
+.mini-grid i{width:34px;height:34px;border-radius:9px;background:var(--fill);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px}
+.mini-grid i.sel{box-shadow:0 0 0 2px var(--bg-elevated),0 0 0 4.5px #ffd60a}
+
+.fallback{display:none;padding:20px;color:#f5f5f7}
+.fallback.show{display:block}
+.fallback p{color:rgba(235,235,245,.66);font-size:14px;margin:6px 0 0}
+.fallback-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+.fallback-grid div{aspect-ratio:1;border:.5px solid rgba(255,255,255,.18);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,255,255,.06)}
+
+/* ============================================================
+   TEMPLATE — page layout
+   ============================================================ */
+.page{max-width:1180px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom))}
+.masthead{padding:14px 2px 22px}
+.masthead .eyebrow{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--accent);margin:0 0 10px}
+.masthead h1{font-family:var(--font-display);font-size:clamp(32px,5.2vw,48px);font-weight:800;line-height:1.06;letter-spacing:-.028em;margin:0 0 12px;max-width:16em}
+.lede{max-width:680px;color:var(--label-2);font-size:18px;line-height:1.5;margin:0}
+.status-line{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:14px;color:var(--label-2)}
+.status-dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none;box-shadow:0 0 0 4px rgba(36,138,61,.16)}
+.theme-row{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.theme-label{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--label-2)}
+.theme-row .segmented{flex:0 1 auto}
+@media(max-width:560px){.theme-row .segmented{flex:1 1 100%}}
+.layout{display:grid;grid-template-columns:1.55fr .95fr;gap:18px;align-items:start}
+@media(max-width:880px){.layout{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+@media(max-width:880px){.grid2{grid-template-columns:1fr}}
+.wide{margin-top:18px}
+.footer{margin-top:18px;padding:20px 22px;border-radius:var(--radius-card);font-size:14px;color:var(--label-2);line-height:1.55}
+.footer strong{color:var(--label)}
+.toast{
+  position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;
+  transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;
+  max-width:92vw;text-align:center;padding:12px 20px;border-radius:var(--radius-pill);
+  font-size:15px;font-weight:600;color:#f5f5f7;
+  background:linear-gradient(135deg,rgba(58,58,60,.82),rgba(28,28,30,.72));
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border:.5px solid rgba(255,255,255,.3);box-shadow:0 16px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3);
+  transition:opacity .25s ease,transform .25s ease;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){.toast,.btn,.segmented .seg{transition:none}}
+</style>
+</head>
+<body>
+
+<!-- SF SYMBOLS — symbol library (one weight, one baseline, like SF Symbols).
+     Referenced everywhere as <svg class="sf"><use href="#sf-…"/></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="sf-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+    <symbol id="sf-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/></symbol>
+    <symbol id="sf-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.6v5.2c0 4.6 3 8 7 10.2 4-2.2 7-5.6 7-10.2V5.6L12 3Z"/><path d="m9 11.6 2.2 2.2L15.4 9.6"/></symbol>
+    <symbol id="sf-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21.5v-17"/><path d="M5.5 5c3-2 5 1.6 8.5.4 1.4-.5 2.9-.4 4.5.4v8.4c-1.6-.8-3.1-.9-4.5-.4-3.5 1.2-5.5-2.4-8.5-.4"/></symbol>
+    <symbol id="sf-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4Z" fill="currentColor" stroke="none"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/></symbol>
+    <symbol id="sf-speaker-slash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4Z" fill="currentColor" stroke="none"/><path d="m15.5 9.8 5 5m0-5-5 5"/></symbol>
+    <symbol id="sf-chev-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 15 6.5-6.5L18.5 15"/></symbol>
+    <symbol id="sf-chev-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 9 6.5 6.5L18.5 9"/></symbol>
+    <symbol id="sf-chev-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5.5 8.5 12l6.5 6.5"/></symbol>
+    <symbol id="sf-chev-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+    <symbol id="sf-turn-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 5.5 4.8 9.2l3.7 3.7"/><path d="M4.8 9.2H14a5.5 5.5 0 0 1 0 11h-3.5"/></symbol>
+    <symbol id="sf-turn-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 5.5 3.7 3.7-3.7 3.7"/><path d="M19.2 9.2H10a5.5 5.5 0 0 0 0 11h3.5"/></symbol>
+    <symbol id="sf-rotate-360" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20.4 3.6v4h-4"/></symbol>
+    <symbol id="sf-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4.5v15M16 7v10M20 10v4"/></symbol>
+    <symbol id="sf-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></symbol>
+    <symbol id="sf-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+    <symbol id="sf-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5.1 5 7.8 5c1.7 0 3.3.9 4.2 2.3C12.9 5.9 14.5 5 16.2 5 18.9 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></symbol>
+    <symbol id="sf-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.2C10.4 4.9 8.4 4.2 5.5 4.2c-.8 0-1.3 0-1.5.1v14.4c.2-.1.7-.1 1.5-.1 2.9 0 4.9.7 6.5 2 1.6-1.3 3.6-2 6.5-2 .8 0 1.3 0 1.5.1V4.3c-.2-.1-.7-.1-1.5-.1-2.9 0-4.9.7-6.5 2Z"/><path d="M12 6.2v14.4"/></symbol>
+    <symbol id="sf-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 9 5-9 5-9-5 9-5Z"/><path d="m3.6 13.4 8.4 4.7 8.4-4.7"/></symbol>
+    <symbol id="sf-accessibility" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.9" fill="currentColor" stroke="none"/><path d="M4.5 9.2c5 1 10 1 15 0M12 10.2v4l-2.8 6M12 14.2l2.8 6"/></symbol>
+    <symbol id="sf-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></symbol>
+    <symbol id="sf-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></symbol>
+    <symbol id="sf-circle-half" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+  <!-- TEMPLATE: masthead -->
+  <header class="masthead">
+    <p class="eyebrow"><svg class="sf"><use href="#sf-cube"/></svg> Retro UI Lab · Estudo interativo nº 01</p>
+    <h1>Menu de pausa: dentro do cubo</h1>
+    <p class="lede">Protótipo navegável inspirado no menu de pausa de <em>The Legend of Zelda: Ocarina of Time</em> (Nintendo 64, 1998) — visto <strong>por dentro</strong>: você fica no centro do cubo e as quatro faces — Itens, Mapa, Equipamento e Missão — são paredes ao seu redor. Girar o menu é virar-se para a parede ao lado, com cursor sonoro a cada passo. Código e arte 100% originais, reconstruídos do zero.</p>
+    <p class="status-line"><span class="status-dot" aria-hidden="true"></span> Three.js + Web Audio API · Navegação 100% por toque — deslize, abas e toque direto nos itens · Design Apple HIG com Liquid Glass</p>
+    <div class="theme-row">
+      <span class="theme-label"><svg class="sf"><use href="#sf-circle-half"/></svg>Tema</span>
+      <div class="segmented glass" role="tablist" aria-label="Tema da página">
+        <button class="seg theme-opt active" data-theme-opt="auto" role="tab" aria-selected="true"><svg class="sf"><use href="#sf-circle-half"/></svg>Automático</button>
+        <button class="seg theme-opt" data-theme-opt="light" role="tab" aria-selected="false"><svg class="sf"><use href="#sf-sun"/></svg>Claro</button>
+        <button class="seg theme-opt" data-theme-opt="dark" role="tab" aria-selected="false"><svg class="sf"><use href="#sf-moon"/></svg>Escuro</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ORGANISM: stage — the inside of the cube -->
+    <section class="stage" aria-label="Interior do cubo do menu de pausa">
+      <div class="stage-head">
+        <div class="segmented glass" role="tablist" aria-label="Faces do cubo">
+          <button class="seg face-tab active" data-goto="0" role="tab" aria-selected="true"><svg class="sf"><use href="#sf-grid"/></svg>Itens</button>
+          <button class="seg face-tab" data-goto="1" role="tab" aria-selected="false"><svg class="sf"><use href="#sf-map"/></svg>Mapa</button>
+          <button class="seg face-tab" data-goto="2" role="tab" aria-selected="false"><svg class="sf"><use href="#sf-shield"/></svg>Equip.</button>
+          <button class="seg face-tab" data-goto="3" role="tab" aria-selected="false"><svg class="sf"><use href="#sf-flag"/></svg>Missão</button>
+        </div>
+        <button class="btn btn--glass" id="muteBtn" aria-label="Ativar ou silenciar sons" style="color:#f5f5f7;--label:#f5f5f7"><svg class="sf"><use href="#sf-speaker"/></svg><span>Som</span></button>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="scene" aria-label="Vista de dentro do cubo do menu: quatro faces ao seu redor. Deslize para se virar, toque num item para selecionar e toque de novo para confirmar."></canvas>
+        <div class="vignette" aria-hidden="true"></div>
+        <div class="fallback" id="fallback">
+          <strong>WebGL indisponível neste aparelho.</strong>
+          <p>Mostrando a face de Itens em grade simples — toque numa célula para selecionar, toque de novo para confirmar; os sons continuam funcionando.</p>
+          <div class="fallback-grid" id="fallbackGrid"></div>
+        </div>
+      </div>
+      <div class="page-control" id="dots" aria-hidden="true"></div>
+      <p class="stage-hint">Deslize para se virar dentro do cubo · Toque num item para selecionar, toque de novo para confirmar · Toque numa parede lateral para ir até ela.<br>Teclado (Q/E, setas, Enter, Esc) e gamepad também funcionam.</p>
+    </section>
+
+    <!-- ORGANISM: inspector — text mirror of the active face -->
+    <aside class="inspector glass" aria-live="polite">
+      <h2 id="panelTitle">Itens</h2>
+      <p class="sub" id="panelSub">Grade 4 × 6 · Toque num item para selecionar; toque de novo para usar ou equipar.</p>
+      <div class="detail glass">
+        <div class="icon-tile" id="dIcon" aria-hidden="true">🪈</div>
+        <p class="detail-name" id="dName">Flauta do Vento</p>
+        <p class="detail-desc" id="dDesc">Instrumento entalhado à mão. Toca melodias que abrem caminhos e chamam o cavalo.</p>
+        <div class="detail-meta" id="dMeta"></div>
+        <div class="stat" id="dStatWrap">
+          <div class="stat-row"><span id="dStatLabel">Utilidade</span><span id="dStatVal">85%</span></div>
+          <div class="bar"><i id="dBar" style="width:85%"></i></div>
+        </div>
+      </div>
+      <div class="log">
+        <h3>Registro de ações</h3>
+        <ul id="logList"><li class="log-row">Menu aberto — você está dentro do cubo, com a face Itens à sua frente. Toque na tela para liberar o som.</li></ul>
+      </div>
+      <p class="fineprint">Os sons são sintetizados na hora com Web Audio API — nenhuma amostra original é usada. O primeiro toque cria o contexto de áudio, como exigem os navegadores. O balanço ao parar o giro desliga sozinho quando o sistema pede movimento reduzido.</p>
+    </aside>
+  </div>
+
+  <div class="grid2">
+    <article class="card glass">
+      <h2>O que este menu ensinou</h2>
+      <p>Em 1998, com um controle de três pegadas e sem tela de toque, o menu precisava ser aprendido pelo corpo, não lido. A solução foi transformar navegação em <strong>espaço</strong>:</p>
+      <ul>
+        <li><strong>Você está dentro do cubo — ele é um mapa mental.</strong> As faces não são páginas empilhadas: são paredes ao seu redor. Itens ficam “à frente”, Mapa “à direita”, Equipamento “atrás”, Missão “à esquerda”. Girar o menu é virar o corpo, e depois de duas voltas o jogador se vira sem olhar — memória muscular e senso de direção substituem a leitura.</li>
+        <li><strong>Cada ação tem som próprio.</strong> Passo do cursor, giro, confirmação e erro são tons distintos. O ouvido confirma o que o olho ainda não viu — essencial a 20–30 fps no hardware da época.</li>
+        <li><strong>Grade fixa, cursor livre.</strong> Os itens nunca mudam de lugar. Previsibilidade espacial vale mais que ordenação “inteligente”.</li>
+        <li><strong>Pausar é mudar de mundo, não abrir uma janela.</strong> O jogo congela e o menu vira um objeto físico na mão. A transição vende a importância da decisão.</li>
+      </ul>
+      <h3>O que envelheceu mal</h3>
+      <ul>
+        <li>Equipar exigia abrir o menu, girar, selecionar e voltar — 4 passos para trocar de espada.</li>
+        <li>Sem busca nem filtro: com 24 itens, encontrar um frasco custava varredura visual completa.</li>
+        <li>Textos curtos e ícones ambíguos dependiam do manual impresso.</li>
+      </ul>
+      <p class="source">Fontes do estudo: manual de instruções de Ocarina of Time (1998); Game UI Database — verbete de menus de pausa; levantamento “Examining JRPG UI” (1992–1999) para o contexto de menus da época. Grau de certeza: comportamento do cubo e das faces — <strong>confirmado</strong> no jogo; intenções de design — <strong>provável</strong>, inferidas da estrutura.</p>
+    </article>
+
+    <article class="card glass">
+      <h2>Como foi reconstruído (clean-room)</h2>
+      <p>Nada aqui foi extraído do jogo. Cada parte foi recriada a partir do <em>comportamento</em>, que é um padrão funcional — não da arte, que é obra protegida.</p>
+      <div class="table-scroll">
+      <table>
+        <tr><th>Parte</th><th>Original (1998)</th><th>Neste protótipo</th></tr>
+        <tr><td>Cubo</td><td>Polígonos em tempo real no N64, com a câmera dentro do cubo</td><td>Three.js — câmera no centro; 4 painéis <code>PlaneGeometry</code> voltados para dentro, mais teto e chão</td></tr>
+        <tr><td>Faces</td><td>Texturas do cartucho</td><td><code>CanvasTexture</code> desenhada por código, 1024², em material fosco de vidro escuro</td></tr>
+        <tr><td>Ícones</td><td>Sprites da Nintendo</td><td>Formas e glifos genéricos, nomes próprios novos; na interface, símbolos vetoriais no estilo SF Symbols</td></tr>
+        <tr><td>Sons</td><td>Amostras do cartucho</td><td>Síntese Web Audio: onda quadrada, varredura e ruído filtrado</td></tr>
+        <tr><td>Rotação</td><td>Botões L/R do controle</td><td>Toque: deslize, abas, pontos de página e toque direto nas paredes e nos itens; Q/E e ombros do gamepad também viram</td></tr>
+      </table>
+      </div>
+      <h3>Fallback e acessibilidade</h3>
+      <ul>
+        <li><strong>Fallback:</strong> sem WebGL, a face vira grade HTML acessível.</li>
+        <li><strong>HIG:</strong> alvos de toque de no mínimo 44 × 44 pt, foco visível, áreas seguras respeitadas no topo, nas laterais e embaixo, texto que acompanha o tamanho do sistema e movimento reduzido respeitado.</li>
+      </ul>
+    </article>
+  </div>
+
+  <!-- ORGANISM: design system catalogue — Atomic Design, ao vivo -->
+  <section class="card glass wide" aria-label="Sistema de design desta página">
+    <h2><svg class="sf" style="color:var(--accent)"><use href="#sf-layers"/></svg> Sistema de design: HIG + Liquid Glass + Atomic Design</h2>
+    <p>Esta página foi reorganizada como a futura biblioteca do Retro UI Lab: cada peça da interface existe uma única vez, como componente, e as telas são montagens desses componentes. Os exemplos abaixo são os próprios componentes em uso nesta página — não desenhos deles.</p>
+    <div class="showcase-grid">
+      <div class="showcase-cell">
+        <h4>Átomos</h4>
+        <p class="sc-name">Botão, chip, barra, glifo</p>
+        <div class="showcase-demo">
+          <button class="btn btn--accent" type="button">Ação</button>
+          <span class="chip"><svg class="sf"><use href="#sf-check"/></svg>Equipado</span>
+        </div>
+        <div class="bar" style="max-width:180px"><i style="width:72%"></i></div>
+        <p style="margin-top:10px">As menores peças: <code>.btn</code>, <code>.chip</code>, <code>.bar</code>, <code>.sf</code> (símbolo), <code>.icon-tile</code>. Nenhum átomo sabe onde será usado.</p>
+      </div>
+      <div class="showcase-cell">
+        <h4>Moléculas</h4>
+        <p class="sc-name">Controle segmentado, célula, detalhe</p>
+        <div class="showcase-demo">
+          <span class="chip"><svg class="sf"><use href="#sf-grid"/></svg>Itens</span>
+          <span class="chip"><svg class="sf"><use href="#sf-map"/></svg>Mapa</span>
+          <span class="chip"><svg class="sf"><use href="#sf-flag"/></svg>Missão</span>
+        </div>
+        <p>Átomos combinados com um papel só: o controle segmentado que troca de face, o seletor de tema no cabeçalho, o cartão de detalhe do item e a linha do registro.</p>
+      </div>
+      <div class="showcase-cell">
+        <h4>Organismos</h4>
+        <p class="sc-name">Palco do cubo e inspetor</p>
+        <div class="showcase-demo">
+          <div class="mini-grid" aria-hidden="true"><i>🪈</i><i>💣</i><i class="sel">🏹</i><i>🪝</i><i>🧴</i><i>🔍</i><i>🪃</i><i>🌰</i></div>
+        </div>
+        <p>Seções completas e autônomas: o palco com o interior do cubo — onde tudo se resolve por toque, sem barra de botões — e o inspetor que espelha a seleção em texto.</p>
+      </div>
+      <div class="showcase-cell">
+        <h4>Template e página</h4>
+        <p class="sc-name">Esta tela, montada</p>
+        <div class="showcase-demo">
+          <span class="chip"><svg class="sf"><use href="#sf-cube"/></svg>Cubo</span>
+          <span class="chip"><svg class="sf"><use href="#sf-book"/></svg>Análise</span>
+          <span class="chip"><svg class="sf"><use href="#sf-accessibility"/></svg>HIG</span>
+        </div>
+        <p>O template posiciona os organismos — cabeçalho, palco + inspetor, análise, catálogo — e a página é o template com o conteúdo real do estudo nº 01. Trocar o tema é trocar texturas e dados; a lógica fica.</p>
+      </div>
+    </div>
+    <h3>Liquid Glass, na prática</h3>
+    <p>Os cartões, o inspetor, o controle segmentado, o seletor de tema e o aviso flutuante usam o mesmo material: fundo translúcido com desfoque e saturação do que passa atrás (<code>backdrop-filter</code>), uma borda especular clara no lado da luz, sombra de contato suave e realce no topo — o vidro “líquido” das plataformas atuais da Apple. O conteúdo nunca depende do vidro para ser lido: sobre o vidro, o texto usa as cores semânticas de rótulo do sistema, em claro e escuro.</p>
+    <h3>Tema: automático, claro ou escuro</h3>
+    <p>Toda a página — textos, cartões, controles e o próprio palco — é pintada só com os tokens semânticos do topo do CSS (<code>--bg</code>, <code>--label</code>, <code>--glass</code>…), nunca com cores soltas. Por isso o seletor de tema do cabeçalho troca a página inteira de uma vez: <strong>Automático</strong> segue o aparelho (<code>prefers-color-scheme</code>), <strong>Claro</strong> e <strong>Escuro</strong> fixam o esquema com o atributo <code>data-theme</code>. O interior do cubo permanece um quarto escuro nos dois temas, como no jogo — é o mundo pausado, não a interface.</p>
+    <h3>SF Symbols, na prática</h3>
+    <p>Todos os ícones da interface — grade, mapa, escudo, bandeira, som, chevrons, giro, coração — vêm de uma única biblioteca de símbolos SVG no peso e na linha de base dos SF Symbols, referenciada por nome (<code>#sf-map</code>, <code>#sf-shield</code>…), como um <code>Image(systemName:)</code>. Os glifos dentro das faces do cubo são os itens do jogo fictício deste estudo, não ícones de interface.</p>
+  </section>
+
+  <footer class="footer glass">
+    <strong>Aviso:</strong> projeto educacional e documental, sem afiliação com a Nintendo ou com a Apple. <em>The Legend of Zelda</em> e <em>Ocarina of Time</em> são marcas de seus respectivos detentores, citados aqui apenas para análise e crítica; HIG, SF Symbols e Liquid Glass são referências de design da Apple, mencionadas para descrever o sistema adotado. Todos os ícones de itens, nomes, sons e texturas desta página são criações originais deste protótipo — nenhum asset foi extraído de jogo ou ROM.
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+// ---------- DATA (all original, generic) ----------
+var ITEMS=[
+ {i:"🪈",n:"Flauta do Vento",d:"Instrumento entalhado à mão. Toca melodias que abrem caminhos e chamam o cavalo.",m:["Instrumento","Tecla C"],s:85,sl:"Utilidade"},
+ {i:"💣",n:"Saco de Bombas",d:"Explosivo estável para rachar paredes e revelar passagens.",m:["Consumível","× 24"],s:70,sl:"Poder"},
+ {i:"🏹",n:"Arco do Bosque",d:"Arco leve de madeira clara. Flechas alcançam alvos e interruptores distantes.",m:["Arma","Flechas × 30"],s:78,sl:"Alcance"},
+ {i:"🪝",n:"Gancho Longo",d:"Corrente retrátil que puxa o herói até ganchos e baús altos.",m:["Ferramenta","Alcance 12 m"],s:82,sl:"Mobilidade"},
+ {i:"🧴",n:"Frasco Azul",d:"Poção que restaura energia e fôlego de uma vez.",m:["Cura","Frasco 1 de 4"],s:90,sl:"Cura"},
+ {i:"🔍",n:"Lente da Verdade",d:"Revela ilusões, plataformas invisíveis e paredes falsas.",m:["Ferramenta","Consome fôlego"],s:65,sl:"Utilidade"},
+ {i:"🪃",n:"Bumerangue",d:"Atordoa inimigos e recolhe itens distantes no caminho de volta.",m:["Arma","Atordoa"],s:60,sl:"Controle"},
+ {i:"🌰",n:"Nozes Luminosas",d:"Estouram num clarão que cega inimigos por alguns segundos.",m:["Consumível","× 18"],s:45,sl:"Efeito"},
+ {i:"🥜",n:"Sementes de Carvalho",d:"Munição da funda. Leve, silenciosa e precisa.",m:["Munição","× 40"],s:40,sl:"Poder"},
+ {i:"🔨",n:"Martelo de Pedra",d:"Esmaga estacas enferrujadas e inimigos de carapaça.",m:["Arma","Pesado"],s:88,sl:"Poder"},
+ {i:"🪞",n:"Espelho Escudo",d:"Superfície polida que reflete luz e feitiços. Ver face Equipamento.",m:["Defesa","Reflete luz"],s:80,sl:"Defesa"},
+ {i:"🧤",n:"Manoplas de Prata",d:"Permitem erguer blocos que um adulto sozinho não moveria.",m:["Força","+2"],s:75,sl:"Força"},
+ {i:"🎣",n:"Vara de Pesca",d:"Para tardes sem pressa no lago. O maior peixe rende um prêmio.",m:["Minijogo","Lago Norte"],s:30,sl:"Diversão"},
+ {i:"📜",n:"Carta Selada",d:"Mensagem lacrada para entregar ao guarda do portão leste.",m:["Missão","Entregar"],s:50,sl:"Progresso"},
+ {i:"🥛",n:"Leite da Fazenda",d:"Metade agora, metade depois. Restaura 5 corações por gole.",m:["Cura","2 goles"],s:72,sl:"Cura"},
+ {i:"🕯️",n:"Lamparina",d:"Luz constante para masmorras. Consome óleo aos poucos.",m:["Ferramenta","Óleo 60%"],s:55,sl:"Utilidade"},
+ {i:"🫙",n:"Frasco Vazio",d:"Guarda poções, fadas, água ou insetos brilhantes.",m:["Recipiente","Vazio"],s:68,sl:"Versatilidade"},
+ {i:"🧚",n:"Fada Engarrafada",d:"Se o herói cair, ela o levanta com energia cheia.",m:["Revive","Automático"],s:95,sl:"Segurança"},
+ {i:"🐛",n:"Insetos Brilhantes",d:"Solte em solo macio para revelar segredos enterrados.",m:["Consumível","× 3"],s:35,sl:"Segredo"},
+ {i:"💧",n:"Água da Fonte",d:"Rega mudas curiosas que crescem em lugares improváveis.",m:["Consumível","1 uso"],s:38,sl:"Efeito"},
+ {i:"🎭",n:"Máscara do Coelho",d:"Orelhas longas. Corre um pouco mais rápido em campo aberto.",m:["Cosmético","Velocidade +"],s:42,sl:"Velocidade"},
+ {i:"🗝️",n:"Chave Pequena",d:"Abre uma porta trancada nesta masmorra.",m:["Masmorra","× 2"],s:100,sl:"Progresso"},
+ {i:"🧭",n:"Bússola",d:"Revela baús e o chefe no mapa da masmorra atual.",m:["Masmorra","Ativa"],s:77,sl:"Exploração"},
+ {i:"🗺️",n:"Mapa da Masmorra",d:"Planta dos andares já visitados e dos que faltam.",m:["Masmorra","Ver Mapa"],s:77,sl:"Exploração"}
+];
+var EQUIP=[
+ {i:"⚔️",n:"Espada Longa",d:"Lâmina equilibrada, forjada para as duas mãos do herói adulto.",m:["Arma","Equipada"],s:84,sl:"Ataque"},
+ {i:"🛡️",n:"Escudo de Aço",d:"Resiste a fogo e golpes pesados. Pesado para nadar.",m:["Defesa","Equipado"],s:76,sl:"Defesa"},
+ {i:"👕",n:"Túnica Verde",d:"Tecido leve do bosque. Sem bônus — e sem fraquezas.",m:["Veste","Equipada"],s:50,sl:"Conforto"},
+ {i:"🥾",n:"Botas de Ferro",d:"Afundam no lago e firmam o passo contra ventos fortes.",m:["Calçado","Na mochila"],s:62,sl:"Peso"}
+];
+var QUEST=[
+ {i:"🔴",n:"Medalhão do Fogo",d:"Prova de coragem do templo vulcânico. Pulsa com calor próprio.",m:["Missão","Templo 3"],s:100,sl:"Progresso"},
+ {i:"🔵",n:"Medalhão da Água",d:"Prova do templo submerso. Gotas nunca secam na superfície.",m:["Missão","Templo 4"],s:100,sl:"Progresso"},
+ {i:"🟢",n:"Esmeralda do Bosque",d:"Pedra espiritual guardada pela grande árvore ancestral.",m:["Pedra","1 de 3"],s:66,sl:"Coleção"},
+ {i:"💛",n:"Fragmento de Coração",d:"Quatro fragmentos formam um coração inteiro. Faltam 2.",m:["Coleção","14 de 20"],s:70,sl:"Coleção"},
+ {i:"🎵",n:"Melodia do Tempo",d:"Move blocos marcados com o brasão e abre o caminho selado.",m:["Canção","Aprendida"],s:88,sl:"Progresso"},
+ {i:"🐴",n:"Chamado do Cavalo",d:"Melodia simples que traz sua égua de qualquer campo aberto.",m:["Canção","Aprendida"],s:80,sl:"Progresso"}
+];
+var REGIONS=[
+ {i:"🌳",n:"Bosque Perdido",d:"Labirinto de troncos ocos. A música indica o caminho certo.",m:["Região","Visitada"],s:90,sl:"Exploração"},
+ {i:"🏰",n:"Cidade do Castelo",d:"Mercado, guardas e o beco onde o tempo parece parar.",m:["Região","Visitada"],s:95,sl:"Exploração"},
+ {i:"🌋",n:"Montanha da Forja",d:"Trilha quente de pedras soltas e forjas que nunca apagam.",m:["Região","Visitada"],s:74,sl:"Exploração"},
+ {i:"🌊",n:"Lago Norte",d:"Águas calmas, pesca e a entrada submersa do templo.",m:["Região","Atual"],s:58,sl:"Exploração"},
+ {i:"🏜️",n:"Deserto das Colunas",d:"Tempestades de areia escondem o templo do espírito.",m:["Região","Não visitada"],s:12,sl:"Exploração"}
+];
+var FACES=[
+ {id:"itens",title:"Itens",sub:"Grade 4 × 6 · Toque num item para selecionar; toque de novo para usar ou equipar.",cols:6,rows:4,data:ITEMS},
+ {id:"mapa",title:"Mapa",sub:"Regiões do reino · Toque numa região para selecionar; toque de novo para centralizar a vista.",cols:1,rows:5,data:REGIONS},
+ {id:"equip",title:"Equipamento",sub:"Espada, escudo, túnica e botas · Toque de novo no selecionado para equipar.",cols:1,rows:4,data:EQUIP},
+ {id:"quest",title:"Missão",sub:"Medalhões, pedras e melodias · O registro permanente da jornada.",cols:1,rows:6,data:QUEST}
+];
+
+// ---------- AUDIO (synthesized, no samples) ----------
+var actx=null, muted=false;
+function ac(){ if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(actx&&actx.state==="suspended") actx.resume(); return actx; }
+function tone(freq,dur,type,vol,when,slideTo){
+  var c=ac(); if(!c||muted) return;
+  var t=c.currentTime+(when||0);
+  var o=c.createOscillator(), g=c.createGain();
+  o.type=type||"square"; o.frequency.setValueAtTime(freq,t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(vol||0.08,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.02);
+}
+function noiseSweep(dur){
+  var c=ac(); if(!c||muted) return;
+  var len=c.sampleRate*dur, buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+  for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=c.createBufferSource(); src.buffer=buf;
+  var f=c.createBiquadFilter(); f.type="bandpass"; f.Q.value=1.2;
+  f.frequency.setValueAtTime(400,c.currentTime); f.frequency.exponentialRampToValueAtTime(2400,c.currentTime+dur);
+  var g=c.createGain(); g.gain.value=0.12;
+  src.connect(f); f.connect(g); g.connect(c.destination); src.start();
+}
+var SFX={
+  cursor:function(){ tone(880,0.06,"square",0.05); },
+  ok:function(){ tone(660,0.09,"square",0.07); tone(990,0.14,"square",0.07,0.08); },
+  back:function(){ tone(520,0.09,"square",0.06); tone(340,0.13,"square",0.06,0.07); },
+  rotate:function(){ noiseSweep(0.32); tone(196,0.3,"triangle",0.05,0,98); },
+  error:function(){ tone(160,0.16,"sawtooth",0.06); },
+  equip:function(){ tone(523,0.08,"square",0.07); tone(659,0.08,"square",0.07,0.07); tone(784,0.16,"square",0.07,0.14); }
+};
+
+// ---------- STATE ----------
+var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var step=0, targetRot=0, curRot=0, wobble=0;
+var cursors={itens:0,mapa:3,equip:0,quest:0};
+var logList=document.getElementById("logList");
+function log(msg){ var li=document.createElement("li"); li.className="log-row"; li.textContent=msg; logList.prepend(li); while(logList.children.length>6) logList.lastChild.remove(); }
+var toastEl=document.getElementById("toast"), toastT=null;
+function toast(msg){ toastEl.textContent=msg; toastEl.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(function(){toastEl.classList.remove("show")},2200); }
+function face(){ return FACES[((step%4)+4)%4]; }
+function cursorIdx(){ return cursors[face().id]; }
+function currentItem(){ var f=face(); return f.data[Math.min(cursorIdx(),f.data.length-1)]; }
+
+function updatePanel(){
+  var f=face(), it=currentItem(), active=((step%4)+4)%4;
+  document.getElementById("panelTitle").textContent=f.title;
+  document.getElementById("panelSub").textContent=f.sub;
+  document.getElementById("dIcon").textContent=it.i;
+  document.getElementById("dName").textContent=it.n;
+  document.getElementById("dDesc").textContent=it.d;
+  document.getElementById("dStatLabel").textContent=it.sl;
+  document.getElementById("dStatVal").textContent=it.s+"%";
+  document.getElementById("dBar").style.width=it.s+"%";
+  var meta=document.getElementById("dMeta"); meta.innerHTML="";
+  it.m.forEach(function(x){ var s=document.createElement("span"); s.className="chip"; s.textContent=x; meta.appendChild(s); });
+  document.querySelectorAll(".face-tab").forEach(function(b,i){ var on=i===active; b.classList.toggle("active",on); b.setAttribute("aria-selected",on?"true":"false"); });
+  document.querySelectorAll(".page-dot").forEach(function(d,i){ d.classList.toggle("active", i===active); });
+}
+var dotsWrap=document.getElementById("dots");
+FACES.forEach(function(f,i){ var b=document.createElement("button"); b.className="page-dot"+(i===0?" active":""); b.setAttribute("aria-label","Ir para "+f.title); b.addEventListener("click",function(){ gotoFace(i); }); dotsWrap.appendChild(b); });
+dotsWrap.setAttribute("aria-hidden","false");
+
+// ---------- CANVAS TEXTURES (glass-dark interior walls) ----------
+function makeCanvas(){ var c=document.createElement("canvas"); c.width=1024; c.height=1024; return c; }
+function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function drawBase(ctx,title,subtitle){
+  var g=ctx.createLinearGradient(0,0,0,1024); g.addColorStop(0,"#2c2c2e"); g.addColorStop(1,"#131315");
+  ctx.fillStyle=g; ctx.fillRect(0,0,1024,1024);
+  ctx.strokeStyle="rgba(255,255,255,.28)"; ctx.lineWidth=4; roundRect(ctx,22,22,980,980,36); ctx.stroke();
+  ctx.strokeStyle="rgba(255,255,255,.10)"; ctx.lineWidth=2; roundRect(ctx,40,40,944,944,28); ctx.stroke();
+  var hl=ctx.createLinearGradient(0,0,0,300); hl.addColorStop(0,"rgba(255,255,255,.14)"); hl.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=hl; roundRect(ctx,22,22,980,300,36); ctx.fill();
+  ctx.fillStyle="#f5f5f7"; ctx.font="700 62px -apple-system,'Helvetica Neue',sans-serif"; ctx.textAlign="center";
+  ctx.fillText(title,512,130);
+  ctx.fillStyle="rgba(235,235,245,.6)"; ctx.font="500 30px -apple-system,'Helvetica Neue',sans-serif"; ctx.fillText(subtitle,512,178);
+  ctx.fillStyle="#0a84ff"; roundRect(ctx,462,202,100,6,3); ctx.fill();
+}
+function drawCursor(ctx,x,y,w,h,t){
+  var pulse=reduceMotion?5:6+Math.sin(t*0.006)*3;
+  ctx.save(); ctx.shadowColor="rgba(255,214,10,.8)"; ctx.shadowBlur=18;
+  ctx.strokeStyle="#ffd60a"; ctx.lineWidth=7;
+  roundRect(ctx,x-pulse,y-pulse,w+pulse*2,h+pulse*2,18); ctx.stroke(); ctx.restore();
+  ctx.fillStyle="#ffd60a";
+  ctx.beginPath(); ctx.moveTo(x-28,y+h/2-14); ctx.lineTo(x-9,y+h/2); ctx.lineTo(x-28,y+h/2+14); ctx.closePath(); ctx.fill();
+}
+function glassCell(ctx,x,y,w,h){
+  ctx.fillStyle="rgba(255,255,255,.07)"; roundRect(ctx,x,y,w,h,20); ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.16)"; ctx.lineWidth=2.5; roundRect(ctx,x,y,w,h,20); ctx.stroke();
+  ctx.fillStyle="rgba(255,255,255,.10)"; roundRect(ctx,x+6,y+6,w-12,h*.38,14); ctx.fill();
+}
+function drawItens(ctx,t){
+  drawBase(ctx,"Itens","Selecione com o cursor");
+  var cols=6,rows=4,gw=136,gh=136,gap=16,x0=512-(cols*gw+(cols-1)*gap)/2,y0=252;
+  for(var r=0;r<rows;r++) for(var c=0;c<cols;c++){
+    var idx=r*cols+c, x=x0+c*(gw+gap), y=y0+r*(gh+gap), it=ITEMS[idx];
+    glassCell(ctx,x,y,gw,gh);
+    ctx.font="60px sans-serif"; ctx.textAlign="center"; ctx.fillText(it.i,x+gw/2,y+gh/2+23);
+    if(idx===cursors.itens) drawCursor(ctx,x,y,gw,gh,t);
+  }
+  ctx.fillStyle="#f5f5f7"; ctx.font="600 34px -apple-system,'Helvetica Neue',sans-serif"; ctx.textAlign="center";
+  ctx.fillText(ITEMS[cursors.itens].n,512,958);
+}
+function drawMapa(ctx,t){
+  drawBase(ctx,"Mapa","Reino — regiões visitadas");
+  ctx.fillStyle="rgba(255,255,255,.05)"; roundRect(ctx,90,240,844,620,24); ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.16)"; ctx.lineWidth=3; roundRect(ctx,90,240,844,620,24); ctx.stroke();
+  ctx.fillStyle="#3f7a44"; ctx.beginPath(); ctx.ellipse(330,430,190,120,0.4,0,7); ctx.fill();
+  ctx.fillStyle="#8a6d2f"; ctx.beginPath(); ctx.ellipse(700,400,170,100,-0.3,0,7); ctx.fill();
+  ctx.fillStyle="#2f6690"; ctx.beginPath(); ctx.ellipse(500,680,240,110,0,0,7); ctx.fill();
+  ctx.fillStyle="#9c5636"; ctx.beginPath(); ctx.moveTo(620,240); ctx.lineTo(760,420); ctx.lineTo(500,420); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#f5f5f7"; ctx.font="28px sans-serif"; ctx.textAlign="center";
+  ctx.fillText("🌳 Bosque",330,438); ctx.fillText("🏰 Cidade",690,560); ctx.fillText("🌊 Lago",500,688); ctx.fillText("🌋 Forja",632,378); ctx.fillText("🏜️ Deserto",820,790);
+  var sel=REGIONS[cursors.mapa];
+  var pos=[[330,430],[690,560],[632,360],[500,680],[820,780]][cursors.mapa];
+  ctx.save(); ctx.shadowColor="rgba(255,214,10,.8)"; ctx.shadowBlur=16;
+  ctx.strokeStyle="#ffd60a"; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(pos[0],pos[1],44+(reduceMotion?0:Math.sin(t*0.006)*5),0,7); ctx.stroke(); ctx.restore();
+  ctx.fillStyle="#ffd60a"; ctx.font="44px sans-serif"; ctx.fillText("📍",pos[0],pos[1]+14);
+  ctx.fillStyle="#f5f5f7"; ctx.font="600 36px -apple-system,'Helvetica Neue',sans-serif"; ctx.fillText(sel.i+" "+sel.n+" — "+sel.m[1],512,955);
+}
+function drawList(ctx,t,title,subtitle,data,cur){
+  drawBase(ctx,title,subtitle);
+  data.forEach(function(it,i){
+    var y=245+i*118, x=110, w=804, h=100;
+    if(i===cur){ ctx.fillStyle="rgba(10,132,255,.20)"; roundRect(ctx,x,y,w,h,20); ctx.fill(); }
+    glassCell(ctx,x,y,w,h);
+    ctx.font="52px sans-serif"; ctx.textAlign="left"; ctx.fillText(it.i,x+24,y+67);
+    ctx.fillStyle="#f5f5f7"; ctx.font="600 38px -apple-system,'Helvetica Neue',sans-serif"; ctx.fillText(it.n,x+102,y+62);
+    ctx.fillStyle="rgba(235,235,245,.6)"; ctx.font="26px sans-serif"; ctx.textAlign="right"; ctx.fillText(it.m.join(" · "),x+w-24,y+62); ctx.textAlign="left";
+    if(i===cur) drawCursor(ctx,x,y,w,h,t);
+  });
+  ctx.fillStyle="rgba(235,235,245,.6)"; ctx.font="28px sans-serif"; ctx.textAlign="center";
+  ctx.fillText(data[cur].d.slice(0,58)+(data[cur].d.length>58?"…":""),512,975);
+}
+function drawDecor(ctx,label){
+  var g=ctx.createLinearGradient(0,0,0,1024); g.addColorStop(0,"#232325"); g.addColorStop(1,"#101011");
+  ctx.fillStyle=g; ctx.fillRect(0,0,1024,1024);
+  ctx.strokeStyle="rgba(255,255,255,.24)"; ctx.lineWidth=4; roundRect(ctx,24,24,976,976,36); ctx.stroke();
+  ctx.fillStyle="#0a84ff"; ctx.font="110px sans-serif"; ctx.textAlign="center"; ctx.fillText("◆",512,520);
+  ctx.font="600 32px -apple-system,'Helvetica Neue',sans-serif"; ctx.fillStyle="rgba(235,235,245,.6)"; ctx.fillText(label,512,606);
+}
+var canvases={itens:makeCanvas(),mapa:makeCanvas(),equip:makeCanvas(),quest:makeCanvas(),top:makeCanvas(),bottom:makeCanvas()};
+function redraw(id,t){
+  var ctx=canvases[id].getContext("2d");
+  if(id==="itens") drawItens(ctx,t||0);
+  else if(id==="mapa") drawMapa(ctx,t||0);
+  else if(id==="equip") drawList(ctx,t||0,"Equipamento","O que o herói veste agora",EQUIP,cursors.equip);
+  else if(id==="quest") drawList(ctx,t||0,"Missão","Registro da jornada",QUEST,cursors.quest);
+  else if(id==="top") drawDecor(ctx,"RETRO UI LAB");
+  else if(id==="bottom") drawDecor(ctx,"PAUSA");
+  if(textures[id]) textures[id].needsUpdate=true;
+}
+var textures={};
+Object.keys(canvases).forEach(function(k){ redraw(k,0); });
+
+// ---------- THREE.JS ----------
+var renderer=null, scene, camera, room, threeOK=false;
+try{
+  var canvas=document.getElementById("scene");
+  renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+  scene=new THREE.Scene();
+  // INSIDE the cube: the camera sits at the centre and the four faces are
+  // walls around it. Turning the menu = the room rotating around the viewer.
+  camera=new THREE.PerspectiveCamera(72,1,0.1,100); camera.position.set(0,0,0);
+  function tex(id){ var t=new THREE.CanvasTexture(canvases[id]); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; textures[id]=t; return new THREE.MeshBasicMaterial({map:t}); }
+  room=new THREE.Group(); scene.add(room);
+  var D=3;
+  var walls={}, wallMeshes=[];
+  function wall(id,x,y,z,rx,ry){
+    var m=new THREE.Mesh(new THREE.PlaneGeometry(D*2,D*2),tex(id));
+    m.position.set(x,y,z); m.rotation.set(rx,ry,0); room.add(m);
+    walls[id]=m; wallMeshes.push(m); return m;
+  }
+  wall("itens",0,0,-D,0,0);
+  wall("mapa",D,0,0,0,-Math.PI/2);
+  wall("equip",0,0,D,0,Math.PI);
+  wall("quest",-D,0,0,0,Math.PI/2);
+  wall("top",0,D,0,Math.PI/2,0);
+  wall("bottom",0,-D,0,-Math.PI/2,0);
+  threeOK=true;
+}catch(e){ threeOK=false; }
+if(!threeOK){
+  document.getElementById("scene").style.display="none";
+  document.getElementById("fallback").classList.add("show");
+  var fg=document.getElementById("fallbackGrid");
+  ITEMS.forEach(function(it,idx){ var d=document.createElement("div"); d.textContent=it.i; d.title=it.n; d.setAttribute("role","button"); d.addEventListener("click",function(){ selectIndex(idx); }); fg.appendChild(d); });
+}
+function resize(){
+  if(!threeOK) return;
+  var wrap=document.getElementById("canvasWrap"), w=wrap.clientWidth, h=wrap.clientHeight;
+  renderer.setSize(w,h,false); renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  camera.aspect=w/h;
+  var vfov=72;
+  if(camera.aspect<1.15) vfov=Math.min(100,2*Math.atan(0.9325/Math.max(camera.aspect,0.5))*180/Math.PI);
+  camera.fov=vfov; camera.updateProjectionMatrix();
+}
+window.addEventListener("resize",resize);
+
+var lastCursorDraw=0;
+function animate(t){
+  requestAnimationFrame(animate);
+  var diff=targetRot-curRot;
+  curRot+=diff*(reduceMotion?0.35:0.14);
+  if(threeOK){
+    room.rotation.y=curRot+(reduceMotion?0:Math.sin(t*0.02)*wobble*0.04);
+    camera.rotation.y=reduceMotion?0:Math.sin(t*0.0005)*0.025;
+    camera.position.y=reduceMotion?0:Math.sin(t*0.0012)*0.04;
+    wobble*=0.94;
+    if(t-lastCursorDraw>120){ lastCursorDraw=t; redraw(face().id,t); }
+    renderer.render(scene,camera);
+  }
+  pollGamepad();
+}
+resize(); updatePanel(); requestAnimationFrame(animate);
+
+// ---------- NAVIGATION ----------
+function rotate(dir){
+  ac(); step+=dir; targetRot=step*(Math.PI/2); wobble=1;
+  SFX.rotate(); updatePanel();
+  log("Você se virou → "+face().title+" à sua frente.");
+}
+function gotoFace(i){
+  var cur=((step%4)+4)%4; if(i===cur) return;
+  var d=i-cur; if(d>2)d-=4; if(d<-2)d+=4;
+  ac(); step+=d; targetRot=step*(Math.PI/2); wobble=1; SFX.rotate(); updatePanel();
+  log("Virada rápida → "+face().title+" à sua frente.");
+}
+function moveCursor(dir){
+  ac(); var f=face(), idx=cursorIdx();
+  var cols=f.cols, total=f.data.length;
+  var ni=idx;
+  if(dir==="left") ni=idx%cols===0?idx:idx-1;
+  if(dir==="right") ni=idx%cols===cols-1?idx:idx+1;
+  if(dir==="up") ni=idx-cols>=0?idx-cols:idx;
+  if(dir==="down") ni=idx+cols<total?idx+cols:idx;
+  if(f.id==="itens"){
+    if(dir==="left"&&idx%cols===0){ rotate(-1); return; }
+    if(dir==="right"&&idx%cols===cols-1){ rotate(1); return; }
+  }
+  if(ni===idx){ SFX.error(); return; }
+  cursors[f.id]=ni; SFX.cursor(); redraw(f.id,performance.now()); updatePanel();
+}
+function doConfirm(){
+  ac(); var f=face(), it=currentItem();
+  if(f.id==="equip"){ SFX.equip(); log("Equipado: "+it.n+"."); toast(it.n+" equipado"); }
+  else if(f.id==="mapa"){ SFX.ok(); log("Mapa centralizado em "+it.n+"."); toast(it.n); }
+  else if(f.id==="quest"){ SFX.ok(); log("Registro: "+it.n+" — "+it.m.join(", ")+"."); toast(it.i+" "+it.n); }
+  else { SFX.ok(); log("Selecionado: "+it.n+" ("+it.m.join(", ")+")."); toast(it.i+" "+it.n+" selecionado"); }
+}
+function back(){ ac(); SFX.back(); log("Voltar — no jogo, fecharia esta ação."); toast("Voltar"); }
+
+// ---------- TOUCH: direct manipulation of the cube ----------
+// Tap a cell/row/region to select it; tap the selected one again to confirm.
+// Tap a side wall to turn to it. Everything the old button bar did is here.
+function selectIndex(idx){
+  var f=face();
+  if(idx===cursors[f.id]){ doConfirm(); return; }
+  ac(); cursors[f.id]=idx; SFX.cursor(); redraw(f.id,performance.now()); updatePanel();
+  log("Toque → "+currentItem().n+" selecionado.");
+}
+function handleTap(cx,cy){
+  if(!threeOK||typeof THREE==="undefined") return;
+  var cvs=document.getElementById("scene"), rect=cvs.getBoundingClientRect();
+  if(!rect.width||!rect.height) return;
+  var v=new THREE.Vector2(((cx-rect.left)/rect.width)*2-1,-((cy-rect.top)/rect.height)*2+1);
+  var rc=new THREE.Raycaster(); rc.setFromCamera(v,camera);
+  var hits=rc.intersectObjects(wallMeshes,false);
+  if(!hits.length) return;
+  var id=null; for(var k in walls){ if(walls[k]===hits[0].object){ id=k; break; } }
+  if(!id||id==="top"||id==="bottom") return;
+  var f=face();
+  if(id!==f.id){ gotoFace({itens:0,mapa:1,equip:2,quest:3}[id]); return; }
+  var uv=hits[0].uv; if(!uv) return;
+  var tx=uv.x*1024, ty=(1-uv.y)*1024, idx=-1;
+  if(f.id==="itens"){
+    var col=Math.floor((tx-64)/152), row=Math.floor((ty-252)/152);
+    if(col>=0&&col<6&&row>=0&&row<4&&tx<64+col*152+136&&ty<252+row*152+136) idx=row*6+col;
+  } else if(f.id==="mapa"){
+    var pos=[[330,430],[690,560],[632,360],[500,680],[820,780]], best=Infinity;
+    pos.forEach(function(p,i){ var d=(p[0]-tx)*(p[0]-tx)+(p[1]-ty)*(p[1]-ty); if(d<best){ best=d; idx=i; } });
+    if(best>120*120) idx=-1;
+  } else {
+    var r2=Math.floor((ty-245)/118);
+    if(r2>=0&&r2<f.data.length&&ty<245+r2*118+100&&tx>110&&tx<914) idx=r2;
+  }
+  if(idx>=0) selectIndex(idx);
+}
+
+document.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click",function(){ gotoFace(parseInt(b.getAttribute("data-goto"),10)); }); });
+var muteBtn=document.getElementById("muteBtn");
+function paintMute(){
+  muteBtn.innerHTML='<svg class="sf"><use href="#sf-'+(muted?"speaker-slash":"speaker")+'"/></svg><span>'+(muted?"Sem som":"Som")+"</span>";
+  muteBtn.setAttribute("aria-label",muted?"Ativar sons":"Silenciar sons");
+}
+muteBtn.addEventListener("click",function(){ muted=!muted; paintMute(); if(!muted){ ac(); SFX.ok(); } });
+
+document.addEventListener("keydown",function(e){
+  if(e.key==="q"||e.key==="Q"){ rotate(-1); e.preventDefault(); }
+  else if(e.key==="e"||e.key==="E"){ rotate(1); e.preventDefault(); }
+  else if(e.key==="ArrowUp"){ moveCursor("up"); e.preventDefault(); }
+  else if(e.key==="ArrowDown"){ moveCursor("down"); e.preventDefault(); }
+  else if(e.key==="ArrowLeft"){ moveCursor("left"); e.preventDefault(); }
+  else if(e.key==="ArrowRight"){ moveCursor("right"); e.preventDefault(); }
+  else if(e.key==="Enter"){ doConfirm(); }
+  else if(e.key==="Escape"){ back(); }
+});
+var wrap=document.getElementById("canvasWrap"), px=null, py=null;
+wrap.addEventListener("pointerdown",function(e){ px=e.clientX; py=e.clientY; ac(); });
+wrap.addEventListener("pointerup",function(e){
+  if(px===null) return;
+  var dx=e.clientX-px, dy=e.clientY-py; px=null; py=null;
+  if(dx>48) rotate(-1);
+  else if(dx<-48) rotate(1);
+  else if(Math.abs(dx)<12&&Math.abs(dy)<12) handleTap(e.clientX,e.clientY);
+});
+
+// ---------- THEME (Automático / Claro / Escuro) ----------
+document.querySelectorAll(".theme-opt").forEach(function(b){
+  b.addEventListener("click",function(){
+    var v=b.getAttribute("data-theme-opt");
+    if(v==="auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme",v);
+    document.querySelectorAll(".theme-opt").forEach(function(x){ var on=x===b; x.classList.toggle("active",on); x.setAttribute("aria-selected",on?"true":"false"); });
+    log("Tema: "+(v==="auto"?"automático — segue o aparelho.":v==="light"?"claro.":"escuro."));
+  });
+});
+var gpPrev={};
+function pollGamepad(){
+  var gps=navigator.getGamepads?navigator.getGamepads():[]; var gp=null;
+  for(var i=0;i<gps.length;i++) if(gps[i]){ gp=gps[i]; break; }
+  if(!gp) return;
+  function edge(idx,fn){ var v=gp.buttons[idx]&&gp.buttons[idx].pressed; if(v&&!gpPrev[idx]) fn(); gpPrev[idx]=v; }
+  edge(4,function(){rotate(-1)}); edge(5,function(){rotate(1)});
+  edge(14,function(){moveCursor("left")}); edge(15,function(){moveCursor("right")});
+  edge(12,function(){moveCursor("up")}); edge(13,function(){moveCursor("down")});
+  edge(0,doConfirm); edge(1,back);
+}
+})();
+</script>
+</body>
+</html>
