@@ -286,7 +286,7 @@ kaleido:{face:0,num:"01",kicker:"Fato técnico",conf:"verificado",confLabel:"Ver
  src:["deepwiki"]},
 cruz:{face:0,num:"02",kicker:"Geometria",conf:"verificado",confLabel:"Verificado",
  stand:"As quatro páginas não são empilhadas: ficam numa cruz ao redor de um centro — e você fica no centro.",
- body:"<p>Na descompilação, as páginas estão deslocadas do centro (0,0) assim: <strong>Item (0,−1), Mapa (1,0), Missão/Quest Status (0,1), Equipamento (−1,0)</strong>. A posição do “olho” da câmera orbita essa origem para encarar a página selecionada.</p><p>É exatamente a geometria deste site: quatro paredes ao seu redor, teto e chão fechando o quarto. Girar o menu é a câmera — ou, aqui, o quarto inteiro — girando em torno de quem está no centro.</p><p class='dim'>Um benefício que jogadores apontam até hoje, segundo discussão no ResetEra sobre transições de UI 3D: o menu <em>“mostrava qual tela viria em cada direção”</em> — orientação espacial em vez de rolagem cega. Isso é recepção de jogadores, não declaração dos criadores.</p>",
+ body:"<p>Na descompilação, as páginas estão deslocadas do centro (0,0) assim: <strong>Item (0,−1), Mapa (1,0), Missão/Quest Status (0,1), Equipamento (−1,0)</strong>. A posição do “olho” da câmera orbita essa origem para encarar a página selecionada.</p><p>É a geometria que este site adota: as páginas ficam fixas ao redor de um centro — aqui são cinco faces, com a de Sistema — e é o olho de quem olha que orbita esse centro para encarar cada uma.</p><p class='dim'>Um benefício que jogadores apontam até hoje, segundo discussão no ResetEra sobre transições de UI 3D: o menu <em>“mostrava qual tela viria em cada direção”</em> — orientação espacial em vez de rolagem cega. Isso é recepção de jogadores, não declaração dos criadores.</p>",
  src:["deepwiki","resetera"]},
 grade:{face:0,num:"03",kicker:"A página de itens",conf:"verificado",confLabel:"Verificado",
  stand:"6 colunas × 4 linhas = 24 espaços, com contagem de munição e restrição de idade em cada item.",
@@ -304,6 +304,10 @@ sons:{face:0,num:"06",kicker:"Recepção",conf:"índice",confLabel:"Via índice"
  stand:"O que a memória guarda: a orientação espacial, os sons — e um lugar em listas de “melhores menus” quase 30 anos depois.",
  body:"<p>A lista “Top 10 Amazing In-Game Menus” coloca Ocarina of Time em <strong>4º lugar</strong> e escreve: <em>“A tela de pausa de The Legend of Zelda: Ocarina of Time se destaca por seus memoráveis sinais sonoros, dos sons de seleção de itens às icônicas melodias de sopro que acompanham a navegação no menu. Esse desenho sonoro eleva uma interface direta a uma experiência nostálgica.”</em></p><p>Os sons deste site são sintetizados na hora com Web Audio — passo do cursor, giro, confirmação, erro — sem nenhuma amostra original, na mesma lógica: cada gesto tem um som próprio, e o ouvido confirma o que o olho ainda não viu.</p><p class='dim'><strong>Lacuna registrada:</strong> nenhuma análise acadêmica ou formal de UX sobre o Kaleido Scope foi encontrada. O registro crítico é jornalístico e de comunidade — listas, fóruns e análises de fãs.</p>",
  src:["filibuster"]},
+pause:{face:0,num:"07",kicker:"Por dentro do código",conf:"verificado",confLabel:"Verificado",
+ stand:"A estrutura que segura o menu: PauseContext, o olho que orbita as páginas, os 15 quads de fundo e o editor ao vivo dos desenvolvedores.",
+ body:"<p>O menu inteiro é governado por uma única estrutura, o <strong><code>PauseContext</code></strong> (definido em <code>include/pause.h</code>): ele guarda a página atual e a próxima (<code>pageIndex</code>, <code>nextPageMode</code>), o cursor de cada página (<code>cursorPoint</code>, <code>cursorX</code>, <code>cursorY</code>), os vértices dos quads de cada página (<code>itemVtx</code>, <code>equipVtx</code>, <code>mapVtx</code>), os temporizadores de animação e de transparência, as variáveis de estado (<code>state</code>, <code>mainState</code>) — e as coordenadas do <strong>olho da câmera</strong>.</p><p><strong>As páginas não se movem; o olho orbita.</strong> Na troca de página, <code>pageSwitchTimer</code> é reiniciado e as coordenadas <code>eye.x</code>/<code>eye.z</code> são movidas a partir de tabelas pré-computadas — <code>sKaleidoSetupRightPageEyeX</code> e <code>sKaleidoSetupRightPageEyeZ</code>, em <code>z_kaleido_setup.c</code> — para o olho girar em torno da origem e encarar a página vizinha. <strong>Este site passou a funcionar do mesmo jeito:</strong> a geometria fica parada, quem orbita é a câmera, e um temporizador comanda a virada.</p><p><strong>O fundo de cada página são 15 quads:</strong> <code>PAGE_BG_QUADS = 15</code> — uma grade de 3 × 5 quadriláteros texturizados, sobre os quais ícones e indicadores são desenhados. As faces deste site também são montadas assim: 15 quads por face, não um plano único.</p><p><strong>O cursor muda de página para página:</strong> na página de itens, ele anda pela grade 6 × 4 (<code>cursorSlot[PAUSE_ITEM]</code>); na página de Missão (Quest), navega de nó em nó seguindo a tabela de adjacência <code>sCursorPointLinks</code>; na de Equipamento, salta entre as peças. Este menu reproduz a distinção: a face O Menu usa a grade; as demais, nós.</p><p><strong>RegEditor — o ajuste ao vivo dos desenvolvedores:</strong> o menu é dirigido por registradores editáveis em tempo real, usados para afinar a interface com o jogo rodando: <code>YREG(48–59)</code> guarda as posições X de ícones e textos do painel de informações; <code>ZREG(13)</code>, o avanço de quadro durante a troca de página; <code>ZREG(48–56)</code>, a escala e a posição do rótulo “Start”; <code>XREG(95)</code>, os temporizadores da interface. Layout, cores e velocidades eram ajustados sem recompilar.</p><p><strong>A abertura também tem ritual:</strong> ao pressionar START, o código chama <code>Letterbox_SetSizeTarget(0)</code> — as faixas pretas do letterbox são removidas para o menu ocupar a viewport inteira — e configura <code>R_UPDATE_RATE</code>, a cadência de atualização das animações do menu, antes de carregar as texturas e preparar a primeira página.</p>",
+ src:["deepwiki"]},
 
 /* ---------- FACE 1 · LEGADO ---------- */
 majoras:{face:1,num:"01",kicker:"Manteve · 2000",conf:"índice",confLabel:"Via índice",
@@ -394,11 +398,11 @@ abas:{face:4,num:"02",kicker:"Navegação · Faces",conf:"verificado",confLabel:
  src:[]},
 sonsItem:{face:4,num:"03",kicker:"Ajuste · Sons",conf:"verificado",confLabel:"Função do site",
  stand:"O botão de som morava na barra de cima, fora do menu. Agora é um item daqui de dentro.",
- body:"<p>Cada gesto neste menu tem um som próprio — passo do cursor, giro da sala, confirmação, erro — sintetizado na hora com Web Audio, sem nenhuma amostra original do jogo. Se preferir silêncio:</p><div class='sys-actions'><button class='sys-btn' data-sound-toggle='1'><svg class='sf'><use href='#sf-speaker'/></svg><span data-sound-label>Silenciar os sons</span></button></div><p class='sys-note'>O ajuste vale enquanto você navega por aqui. Toque de novo para reativar — um som curto confirma.</p>",
+ body:"<p>Cada gesto neste menu tem um som próprio — passo do cursor, virada de página, confirmação, erro — sintetizado na hora com Web Audio, sem nenhuma amostra original do jogo. Se preferir silêncio:</p><div class='sys-actions'><button class='sys-btn' data-sound-toggle='1'><svg class='sf'><use href='#sf-speaker'/></svg><span data-sound-label>Silenciar os sons</span></button></div><p class='sys-note'>O ajuste vale enquanto você navega por aqui. Toque de novo para reativar — um som curto confirma.</p>",
  src:[]},
 ajuda:{face:4,num:"04",kicker:"Ajuda · Como usar",conf:"verificado",confLabel:"Função do site",
  stand:"Esta era a mensagem do rodapé do site. Ela virou um item do menu — onde sempre deveria ter estado.",
- body:"<p>Deslize para se virar dentro do cubo · Toque num item para selecionar, toque de novo para abrir · Toque numa parede lateral para ir até ela · Q/E gira · Setas movem o cursor · Enter abre · Esc fecha.</p><ul><li><strong>Virar de face:</strong> deslize para os lados, toque numa parede vizinha (ou nas faixas laterais, sem WebGL) ou use as teclas Q e E. Um controle de videogame conectado também gira com os ombros.</li><li><strong>Selecionar:</strong> toque num ícone da grade 6 × 4. O cursor de cantos amarelos marca o item, e o nome dele aparece na faixa inferior da face — como no jogo. Espaços vazios respondem com som de erro: são os itens ainda não obtidos.</li><li><strong>Abrir:</strong> toque de novo no item selecionado, ou no botão Abrir da faixa de prévia. A subpágina abre por cima do menu; o menu em si nunca rola.</li><li><strong>Fechar:</strong> botão de fechar, toque fora da subpágina ou tecla Esc — você volta exatamente ao item onde estava.</li></ul>",
+ body:"<p>Deslize para se virar dentro do cubo · Toque num item para selecionar, toque de novo para abrir · Toque numa parede lateral para ir até ela · Q/E gira · Setas movem o cursor · Enter abre · Esc fecha.</p><ul><li><strong>Virar de face:</strong> deslize para os lados, toque numa parede vizinha (ou nas faixas laterais, sem WebGL) ou use as teclas Q e E. Um controle de videogame conectado também gira com os ombros.</li><li><strong>Selecionar:</strong> toque num ícone da grade 6 × 4. O cursor de cantos amarelos marca o item, e o nome dele aparece na faixa inferior da face — como no jogo. Espaços vazios respondem com som de erro: são os itens ainda não obtidos.</li><li><strong>O cursor muda por face, como no original:</strong> na face O Menu ele é um cursor de espaço (<code>cursorSlot</code>) e anda pela grade 6 × 4 inteira, inclusive sobre os espaços vazios — e empurrar contra as bordas esquerda/direita vira a página. Nas demais faces ele salta de nó em nó pela tabela de ligações <code>sCursorPointLinks</code> — por exemplo, “para baixo” do primeiro nó cai no quarto nó, não no espaço abaixo.</li><li><strong>Abrir:</strong> toque de novo no item selecionado, ou no botão Abrir da faixa de prévia. A subpágina abre por cima do menu; o menu em si nunca rola.</li><li><strong>Fechar:</strong> botão de fechar, toque fora da subpágina ou tecla Esc — você volta exatamente ao item onde estava.</li></ul>",
  src:[]},
 sobre:{face:4,num:"05",kicker:"Informações extras",conf:"verificado",confLabel:"Função do site",
  stand:"O botão de informações morava na barra de cima, fora do menu. Agora é um item daqui de dentro.",
@@ -417,7 +421,7 @@ var ABOUT={
 };
 
 var FACES=[
- {id:"menu",title:"O Menu",sub:"Kaleido Scope · como o menu funciona",items:["kaleido","cruz","grade","manual","porque","sons"]},
+ {id:"menu",title:"O Menu",sub:"Kaleido Scope · como o menu funciona",items:["kaleido","cruz","grade","manual","porque","sons","pause"]},
  {id:"legado",title:"Legado",sub:"Quem manteve o cubo — e quem o abandonou",items:["majoras","windwaker","twilight","skyward","botw","switch2"]},
  {id:"remake",title:"Remake 3D",sub:"Ocarina of Time 3D · Grezzo · 2011",items:["toque","botas","botoes","cantos","naoport","atrito"]},
  {id:"vozes",title:"Vozes & Livros",sub:"O que foi dito — e o que continua aberto",items:["aonuma11","aonuma26","koizumi","artbooks","fora","abertas"]},
@@ -439,6 +443,7 @@ grade:{c:"#30d158",p:["M6 9 h36 v30 H6 Z","M15 9 v30","M24 9 v30","M33 9 v30","M
 manual:{c:"#ffb340",p:["M11 5 h21 a5 5 0 0 1 5 5 v33 H16 a5 5 0 0 1 -5 -5 Z","M11 5 v33","M19 14 h11","M19 21 h11","M19 28 h8"]},
 porque:{c:"#ff9f0a",p:["M24 5 L40 13 v21 L24 43 L8 34 V13 Z","M8 13 L24 21 L40 13","M24 21 v22","M21.5 28 a3.2 3.2 0 1 1 4.8 2.9 c-1.4.6-2.3 1.2-2.3 3.1"],f:[circ(24,38.5,1.7)]},
 sons:{c:"#ff6482",p:["M7 19 h6 L23 10 v28 L13 29 H7 Z","M29 18 a9 9 0 0 1 0 12","M33.5 13.5 a15 15 0 0 1 0 21"]},
+pause:{c:"#7dd3fc",p:["M5 12 h20","M33 12 h10","M5 24 h12","M25 24 h18","M5 36 h24","M37 36 h6"],f:[circ(29,12,3.4),circ(21,24,3.4),circ(33,36,3.4)]},
 majoras:{c:"#ff6961",p:["M24 43 C14 35 8 27 8 18 C8 11 13 6.5 18.5 9 L24 13.5 L29.5 9 C35 6.5 40 11 40 18 C40 27 34 35 24 43 Z","M10.5 11.5 L4 3","M37.5 11.5 L44 3",circ(17.5,22,3),circ(30.5,22,3),"M19 32 a7 5 0 0 0 10 0"]},
 windwaker:{c:"#64d2ff",p:["M25 5 v27","M25 5 L38 29 H25 Z","M22.5 13 L12 29 h10.5 Z","M6 36 h36 l-4.5 6.5 h-27 Z"]},
 twilight:{c:"#e8c476",p:[circ(24,24,17),circ(24,24,6.5),"M24 7 v5","M24 36 v5","M7 24 h5","M36 24 h5","M12 12 l3.5 3.5","M32.5 32.5 L36 36","M36 12 l-3.5 3.5","M15.5 32.5 L12 36"]},
@@ -489,12 +494,56 @@ var SFX={cursor:function(){tone(880,.06,"square",.05);},ok:function(){tone(660,.
 
 /* ---------- STATE ---------- */
 var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var step=0,targetRot=0,curRot=0,wobble=0;
-var cursors={menu:4,legado:0,remake:0,vozes:0,sistema:0};
+/* PauseContext, modelled on the original (include/pause.h): the pages stay
+   fixed, the camera "eye" (pauseCtx->eye) orbits the centre to face the
+   selected one, and pageSwitchTimer — pageSwitch.timer here — is reset on
+   every switch and drives the turn's progress (z_kaleido_setup.c). */
+var step=0,wobble=0;
+var STEP_ANG=Math.PI*2/FACES.length;
+var eyeAng=0; /* where the eye currently faces */
+var pageSwitch={active:false,timer:0,dur:300,from:0,to:0};
+var PAGE_SWITCH_MS=300;
+function startPageSwitch(){
+  pageSwitch.from=eyeAng;
+  pageSwitch.to=step*STEP_ANG;
+  pageSwitch.dur=PAGE_SWITCH_MS*Math.max(1,Math.round(Math.abs(pageSwitch.to-pageSwitch.from)/STEP_ANG));
+  pageSwitch.timer=pageSwitch.dur;
+  pageSwitch.active=true;
+}
+/* ---- Cursor behaviour differs per page, as in the original ----
+   PAUSE_ITEM-style page (face "O Menu"): the cursor is a SLOT cursor over
+   the whole 6×4 grid — cursorSlot[PAUSE_ITEM] in the original, cursorSlot
+   here. It walks cell by cell over all 24 slots, filled or empty, and
+   pushing past the left/right edge turns the page.
+   Every other page navigates NODE to NODE, never cell by cell: the Quest
+   page follows the sCursorPointLinks adjacency table, and so do these —
+   each face below has its own links table. The six content points of a
+   node page sit in a 3×2 cluster (like the Quest page's grouped points),
+   so "down" from point 0 lands on point 3 — not on slot 6, as a grid
+   cursor would. -1 means "no link that way": the cursor stays and the
+   error sound plays, as in the game. */
+var PAGE_BG_QUADS=15,PAGE_BG_COLS=3,PAGE_BG_ROWS=5;
+var cursorSlot={menu:4};
+function questLinks(){return [
+  {left:-1,right:1,up:-1,down:3},
+  {left:0,right:2,up:-1,down:4},
+  {left:1,right:-1,up:-1,down:5},
+  {left:-1,right:4,up:0,down:-1},
+  {left:3,right:5,up:1,down:-1},
+  {left:4,right:-1,up:2,down:-1}
+];}
+var sCursorPointLinks={legado:questLinks(),remake:questLinks(),vozes:questLinks(),sistema:questLinks()};
+var cursorPoint={legado:0,remake:0,vozes:0,sistema:0};
+function isSlotPage(f){return !!cursorSlot.hasOwnProperty(f.id);}
+function cursorIndex(f){return isSlotPage(f)?cursorSlot[f.id]:cursorPoint[f.id];}
+function setCursorIndex(f,v){if(isSlotPage(f))cursorSlot[f.id]=v;else cursorPoint[f.id]=v;}
 function faceIdx(){return ((step%FACES.length)+FACES.length)%FACES.length;}
 function face(){return FACES[faceIdx()];}
-function curId(){return face().items[cursors[face().id]];}
-function curArt(){return ARTICLES[curId()];}
+function curId(){var f=face(),i=cursorIndex(f);return i<f.items.length?f.items[i]:null;}
+function curArt(){var id=curId();return id?ARTICLES[id]:null;}
+/* Debug/verification surface: the audit (and anyone in devtools) can read
+   the quad count and the per-page cursor model straight off the page. */
+window.__kaleidoScope={PAGE_BG_QUADS:PAGE_BG_QUADS,PAGE_BG_COLS:PAGE_BG_COLS,PAGE_BG_ROWS:PAGE_BG_ROWS,cursorSlot:cursorSlot,cursorPoint:cursorPoint,sCursorPointLinks:sCursorPointLinks};
 
 var toastEl=document.getElementById("toast"),toastT=null;
 function toast(m){toastEl.textContent=m;toastEl.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove("show");},2000);}
@@ -502,16 +551,26 @@ function toast(m){toastEl.textContent=m;toastEl.classList.add("show");clearTimeo
 function confChip(a){var cls=a.conf==="verificado"?"chip--ok":(a.conf==="aberto"?"chip--open":"chip--warn");return '<span class="chip '+cls+'">'+a.confLabel+'</span>';}
 
 function updatePanel(){
-  var f=face(),a=curArt(),fi=faceIdx();
-  var pIcon=document.getElementById("pIcon");pIcon.innerHTML=iconSVG(curId());pIcon.style.color=iconOf(curId()).c;
-  document.getElementById("pKicker").textContent=f.title+" · "+a.kicker;
-  document.getElementById("pTitle").textContent=titleOf(curId());
-  document.getElementById("pDesc").textContent=a.stand;
+  var f=face(),a=curArt(),fi=faceIdx(),id=curId();
+  var pIcon=document.getElementById("pIcon");
+  if(!a){
+    /* slot cursor resting on an empty slot of the 6×4 grid (O Menu page) */
+    pIcon.innerHTML='<span style="font:700 20px var(--font-mono)">--</span>';pIcon.style.color="rgba(235,235,245,.5)";
+    document.getElementById("pKicker").textContent=f.title+" · Espaço vazio";
+    document.getElementById("pTitle").textContent="Espaço vazio";
+    document.getElementById("pDesc").textContent="Como um item ainda não obtido: o cursor anda pela grade inteira, mas aqui não há nada para abrir.";
+  }else{
+    pIcon.innerHTML=iconSVG(id);pIcon.style.color=iconOf(id).c;
+    document.getElementById("pKicker").textContent=f.title+" · "+a.kicker;
+    document.getElementById("pTitle").textContent=titleOf(id);
+    document.getElementById("pDesc").textContent=a.stand;
+  }
   var fb=document.getElementById("fallback");
   if(fb.classList.contains("show")) buildFallback();
+  placeCursor();
 }
 function titleOf(id){
-  return {kaleido:"Kaleido Scope: o nome no código",cruz:"A cruz no espaço",grade:"A grade 6 × 4 e o Link em 3D",manual:"O manual de 1998",porque:"Por que um cubo?",sons:"Sons, memória e listas",
+  return {kaleido:"Kaleido Scope: o nome no código",cruz:"A cruz no espaço",grade:"A grade 6 × 4 e o Link em 3D",manual:"O manual de 1998",porque:"Por que um cubo?",sons:"Sons, memória e listas",pause:"PauseContext e o RegEditor",
   majoras:"Majora's Mask manteve",windwaker:"Wind Waker: duas telas",twilight:"Twilight Princess: o círculo",skyward:"Skyward Sword: sem pausa",botw:"Breath of the Wild: abas planas",switch2:"Switch 2 (2026): a barra horizontal",
   toque:"A tela de toque permanente",botas:"As botas viraram item",botoes:"Seis botões → quatro",cantos:"Botões nos quatro cantos",naoport:"“Não é um port”",atrito:"O atrito original: três botões C",
   aonuma11:"Aonuma, 2011: 13 anos de desejo",aonuma26:"Aonuma, 2026: 28 anos depois",koizumi:"A equipe original não falou do menu",artbooks:"Artbooks: nenhum esboço",fora:"Fora de Zelda: só fãs recriam",abertas:"Perguntas abertas",
@@ -527,14 +586,36 @@ function buildFallback(){
   document.getElementById("fbPeekRName").textContent=FACES[(fi+1)%FACES.length].title;
   document.getElementById("fbPeekL").setAttribute("aria-label","Ir para a face vizinha: "+FACES[(fi+FACES.length-1)%FACES.length].title);
   document.getElementById("fbPeekR").setAttribute("aria-label","Ir para a face vizinha: "+FACES[(fi+1)%FACES.length].title);
-  /* bottom bar: the selected item's title, as in the original's lower plaque */
-  document.getElementById("fbName").textContent=titleOf(f.items[cursors[f.id]]);
+  /* bottom bar: the selected item's title, as in the original's lower plaque —
+     or "Espaço vazio" when the slot cursor rests on an empty slot */
+  var selId=curId();
+  document.getElementById("fbName").textContent=selId?titleOf(selId):"Espaço vazio";
   var g=document.getElementById("fallbackGrid");g.innerHTML="";
-  f.items.forEach(function(id,idx){var a=ARTICLES[id];var b=document.createElement("button");if(idx===cursors[f.id])b.className="sel";
-    b.setAttribute("aria-label",titleOf(id));b.title=titleOf(id);
-    b.innerHTML='<span class="fg-num">'+a.num+'</span><span class="fg-icon" style="color:'+iconOf(id).c+'">'+iconSVG(id)+'</span><span class="sr-only">'+titleOf(id)+'</span>';
-    b.addEventListener("click",function(){selectIndex(idx);});g.appendChild(b);});
-  for(var e=f.items.length;e<SLOTS;e++){var empty=document.createElement("div");empty.className="fg-empty";empty.setAttribute("aria-hidden","true");g.appendChild(empty);}
+  var cur=cursorIndex(f),slotPage=isSlotPage(f);
+  /* All 24 slots are rendered in slot order, so both cursor models show
+     up here exactly as on the 3D walls: on the slot page every slot is a
+     tappable cell and the .sel marker follows cursorSlot across the whole
+     6×4 grid (empty slots included); on node pages the marker follows
+     cursorPoint from node to node and the empty slots stay inert. */
+  for(var s=0;s<SLOTS;s++){
+    if(s<f.items.length){
+      var id=f.items[s],a=ARTICLES[id],b=document.createElement("button");
+      if(s===cur)b.className="sel";
+      b.setAttribute("aria-label",titleOf(id));b.title=titleOf(id);
+      b.innerHTML='<span class="fg-num">'+a.num+'</span><span class="fg-icon" style="color:'+iconOf(id).c+'">'+iconSVG(id)+'</span><span class="sr-only">'+titleOf(id)+'</span>';
+      (function(idx){b.addEventListener("click",function(){selectIndex(idx);});})(s);
+      g.appendChild(b);
+    }else if(slotPage){
+      var eb=document.createElement("button");
+      if(s===cur)eb.className="sel";
+      eb.setAttribute("aria-label","Espaço vazio");eb.title="Espaço vazio";
+      eb.innerHTML='<span class="fg-num">'+(s+1<10?"0":"")+(s+1)+'</span>';
+      (function(idx){eb.addEventListener("click",function(){selectIndex(idx);});})(s);
+      g.appendChild(eb);
+    }else{
+      var empty=document.createElement("div");empty.className="fg-empty";empty.setAttribute("aria-hidden","true");g.appendChild(empty);
+    }
+  }
 }
 document.getElementById("fbPeekL").addEventListener("click",function(){rotate(-1);});
 document.getElementById("fbPeekR").addEventListener("click",function(){rotate(1);});
@@ -583,26 +664,33 @@ function drawFace(ctx,t,f,cur){
     ctx.restore();
     ctx.fillStyle="rgba(235,235,245,.42)";ctx.font="700 15px ui-monospace,Menlo,monospace";ctx.textAlign="left";
     ctx.fillText(a.num,r.x+10,r.y+22);
-    if(i===cur)drawCursor(ctx,r.x,r.y,r.w,r.h,t);
+    /* no cursor in the texture: the brackets are a separate mesh (below) so
+       they can pulse every frame without re-uploading this 1024² texture */
   });
-  /* bottom bar, like the original's lower plaque: it shows the selected item's title — nothing else */
-  var selId=f.items[cur],sel=ARTICLES[selId];
+  /* bottom bar, like the original's lower plaque: it shows the selected item's title — nothing else.
+     On the slot page the cursor may rest on an empty slot: the bar then reads "Espaço vazio". */
+  var hasSel=cur<f.items.length,selId=hasSel?f.items[cur]:null,sel=hasSel?ARTICLES[selId]:null;
   ctx.fillStyle="rgba(0,0,0,.62)";rr(ctx,72,812,880,98,16);ctx.fill();
   ctx.strokeStyle="rgba(255,214,10,.42)";ctx.lineWidth=2.5;rr(ctx,72,812,880,98,16);ctx.stroke();
   ctx.fillStyle="#f5f5f7";ctx.font="700 37px -apple-system,'Helvetica Neue',sans-serif";ctx.textAlign="center";
-  ctx.fillText(titleOf(selId),512,862);
-  ctx.fillStyle=iconOf(selId).c;ctx.font="700 21px -apple-system,'Helvetica Neue',sans-serif";
-  ctx.fillText((sel.kicker+" · "+sel.confLabel).toUpperCase(),512,890);
+  ctx.fillText(hasSel?titleOf(selId):"Espaço vazio",512,862);
+  if(hasSel){ctx.fillStyle=iconOf(selId).c;ctx.font="700 21px -apple-system,'Helvetica Neue',sans-serif";
+  ctx.fillText((sel.kicker+" · "+sel.confLabel).toUpperCase(),512,890);}
 }
-function drawDecor(ctx,label){var g=ctx.createLinearGradient(0,0,0,1024);g.addColorStop(0,"#232325");g.addColorStop(1,"#101011");ctx.fillStyle=g;ctx.fillRect(0,0,1024,1024);ctx.strokeStyle="rgba(255,255,255,.24)";ctx.lineWidth=4;rr(ctx,24,24,976,976,36);ctx.stroke();ctx.fillStyle="#ffd60a";ctx.font="110px sans-serif";ctx.textAlign="center";ctx.fillText("◆",512,520);ctx.font="600 32px -apple-system,'Helvetica Neue',sans-serif";ctx.fillStyle="rgba(235,235,245,.6)";ctx.fillText(label,512,606);}
+/* Ceiling/floor caps stay plain on purpose: the cap sits almost on top of the
+   camera, so anything drawn near the texture centre is blown up by perspective
+   into a giant blur bleeding off the screen edges (the old ◆ + label did
+   exactly that in Safari). Just a quiet gradient and a frame line. */
+function drawDecor(ctx,label){var g=ctx.createRadialGradient(512,512,80,512,512,760);g.addColorStop(0,"#262628");g.addColorStop(1,"#0e0e10");ctx.fillStyle=g;ctx.fillRect(0,0,1024,1024);ctx.strokeStyle="rgba(255,255,255,.20)";ctx.lineWidth=4;rr(ctx,24,24,976,976,36);ctx.stroke();ctx.strokeStyle="rgba(255,255,255,.07)";ctx.lineWidth=2;rr(ctx,48,48,928,928,28);ctx.stroke();}
 var canvases={},textures={};
 FACES.forEach(function(f){canvases[f.id]=makeCanvas();});
 canvases.top=makeCanvas();canvases.bottom=makeCanvas();
-function redraw(id,t){var ctx=canvases[id].getContext("2d");var f=FACES.filter(function(x){return x.id===id;})[0];if(f)drawFace(ctx,t||0,f,cursors[id]);else if(id==="top")drawDecor(ctx,"KALEIDO SCOPE");else drawDecor(ctx,"PAUSA");if(textures[id])textures[id].needsUpdate=true;}
+function redraw(id,t){var ctx=canvases[id].getContext("2d");var f=FACES.filter(function(x){return x.id===id;})[0];if(f)drawFace(ctx,t||0,f,cursorIndex(f));else if(id==="top")drawDecor(ctx,"KALEIDO SCOPE");else drawDecor(ctx,"PAUSA");if(textures[id])textures[id].needsUpdate=true;}
 Object.keys(canvases).forEach(function(k){redraw(k,0);});
 
 /* ---------- THREE.JS: inside the cube ---------- */
-var renderer=null,scene,camera,room,threeOK=false,walls={},wallMeshes=[];
+var renderer=null,scene,camera,room,threeOK=false,walls={},wallMeshes=[],cursorMesh=null;
+var WALL_D=3,ROOM_DP=WALL_D/Math.tan(Math.PI/FACES.length),EYE_R=.55;
 try{
   var cvs=document.getElementById("scene");
   renderer=new THREE.WebGLRenderer({canvas:cvs,antialias:true,alpha:false});
@@ -611,14 +699,60 @@ try{
   camera=new THREE.PerspectiveCamera(72,1,.1,100);camera.position.set(0,0,0);
   function tex(id){var t=new THREE.CanvasTexture(canvases[id]);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;textures[id]=t;return new THREE.MeshBasicMaterial({map:t});}
   room=new THREE.Group();scene.add(room);
-  var D=3;
-  function wall(id,x,y,z,rx,ry){var m=new THREE.Mesh(new THREE.PlaneGeometry(D*2,D*2),tex(id));m.position.set(x,y,z);m.rotation.set(rx,ry,0);room.add(m);walls[id]=m;wallMeshes.push(m);return m;}
+  var D=WALL_D;
+  /* PAGE_BG_QUADS = 15: in the original, each page background is a 3×5 grid
+     of textured quads (pauseCtx->itemVtx / equipVtx / mapVtx), not a single
+     plane. Each face here is likewise built as exactly PAGE_BG_QUADS quad
+     meshes in a PAGE_BG_COLS × PAGE_BG_ROWS grid. All 15 share the face's
+     one CanvasTexture, and each quad shows ONLY its own slice of it: the
+     quad's UVs are remapped into its cell of the 3×5 grid (quad q covers
+     u ∈ [col/3,(col+1)/3], v ∈ [1-(row+1)/5, 1-row/5]), the same trick the
+     original's per-quad texture coordinates do. One texture per face also
+     means a redraw re-uploads once, not fifteen times — steadier on
+     mobile Safari. */
+  var QUAD_W=6/PAGE_BG_COLS,QUAD_H=6/PAGE_BG_ROWS;
+  function quadGeometry(q){
+    var col=q%PAGE_BG_COLS,row=Math.floor(q/PAGE_BG_COLS);
+    var geo=new THREE.PlaneGeometry(QUAD_W,QUAD_H);
+    var uv=geo.getAttribute("uv");
+    for(var i=0;i<uv.count;i++){
+      uv.setXY(i,
+        (col+uv.getX(i))/PAGE_BG_COLS,
+        ((PAGE_BG_ROWS-1-row)+uv.getY(i))/PAGE_BG_ROWS);
+    }
+    uv.needsUpdate=true;
+    return geo;
+  }
+  function wall(id,x,y,z,rx,ry){
+    var grp=new THREE.Group();grp.position.set(x,y,z);grp.rotation.set(rx,ry,0);room.add(grp);
+    var mat=tex(id); /* one material/texture per face, shared by its 15 quads */
+    for(var q=0;q<PAGE_BG_QUADS;q++){
+      var col=q%PAGE_BG_COLS,row=Math.floor(q/PAGE_BG_COLS);
+      var m=new THREE.Mesh(quadGeometry(q),mat);
+      m.position.set(-3+QUAD_W/2+col*QUAD_W,3-QUAD_H/2-row*QUAD_H,0);m.userData.faceId=id;m.userData.quad=q;
+      grp.add(m);wallMeshes.push(m);
+    }
+    if(window.__kaleidoScope)window.__kaleidoScope["quads_"+id]=grp.children.length;
+    walls[id]=grp;return grp;
+  }
   /* five faces around the viewer — the four content faces plus Sistema.
      A pentagonal room: each square wall sits at distance Dp so the walls meet. */
-  var Dp=D/Math.tan(Math.PI/FACES.length);
+  var Dp=ROOM_DP;
   FACES.forEach(function(f,i){var ang=i*(Math.PI*2/FACES.length);wall(f.id,Math.sin(ang)*Dp,0,-Math.cos(ang)*Dp,0,-ang);});
-  function cap(id,y,rx){var m=new THREE.Mesh(new THREE.PlaneGeometry(30,30),tex(id));m.position.set(0,y,0);m.rotation.set(rx,0,0);room.add(m);walls[id]=m;wallMeshes.push(m);}
+  /* Caps sized to the room (pentagon circumradius ≈ 5.1), not 30×30: the old
+     oversized planes stretched their texture across the whole view. */
+  function cap(id,y,rx){var m=new THREE.Mesh(new THREE.PlaneGeometry(13,13),tex(id));m.position.set(0,y,0);m.rotation.set(rx,0,0);m.userData.faceId=id;room.add(m);walls[id]=m;wallMeshes.push(m);}
   cap("top",D,Math.PI/2);cap("bottom",-D,-Math.PI/2);
+  /* Selection cursor as its own small plane riding on the current face's
+     wall: it pulses via material opacity in the render loop — smooth at any
+     refresh rate and zero texture re-uploads while it animates. */
+  var cc=document.createElement("canvas");cc.width=300;cc.height=253;
+  drawCursor(cc.getContext("2d"),26,26,248,200,1200);
+  var ctex=new THREE.CanvasTexture(cc);ctex.colorSpace=THREE.SRGBColorSpace;ctex.anisotropy=4;
+  cursorMesh=new THREE.Mesh(
+    new THREE.PlaneGeometry(140*6/1024*1.24,118*6/1024*1.24),
+    new THREE.MeshBasicMaterial({map:ctex,transparent:true,depthWrite:false}));
+  cursorMesh.renderOrder=2;
   threeOK=true;
 }catch(e){threeOK=false;}
 if(!threeOK){
@@ -626,10 +760,26 @@ if(!threeOK){
   document.getElementById("fallback").classList.add("show");
   buildFallback();
 }
+/* Park the cursor mesh on the selected cell of the current face's wall.
+   The walls never move — only the eye orbits — so the cursor simply lives
+   on whichever fixed face is selected. */
+function placeCursor(){
+  if(!cursorMesh)return;
+  var f=face(),w=walls[f.id];if(!w)return;
+  var r=cellRect(cursorIndex(f));
+  if(cursorMesh.parent!==w)w.add(cursorMesh);
+  cursorMesh.position.set((r.x+r.w/2-512)*6/1024,(512-(r.y+r.h/2))*6/1024,.02);
+}
+var lastRW=0,lastRH=0;
 function resize(){
   var st=document.getElementById("stage");if(!st)return;
   var r=st.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
   if(!threeOK)return;
+  /* Safari fires resize/visualViewport events as its URL bar collapses and
+     expands; reallocating the drawing buffer when nothing actually changed
+     only adds hitches, so skip no-op resizes. */
+  if(w===lastRW&&h===lastRH)return;
+  lastRW=w;lastRH=h;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.setSize(w,h,false);
   camera.aspect=w/h;
@@ -640,7 +790,9 @@ function resize(){
      whatever the device's aspect ratio or orientation. Dp is the wall
      distance set when the room was built (D / tan(π/5)); the 0.995
      factor overfills by a hair so no hairline gap shows at the edges. */
-  var fillTan=(3*0.995)/(3/Math.tan(Math.PI/FACES.length));
+  /* the eye rests EYE_R back from the centre, so the face ahead is
+     ROOM_DP + EYE_R away from it */
+  var fillTan=(3*0.995)/(ROOM_DP+EYE_R);
   var tanV=camera.aspect>=1?fillTan:fillTan/Math.max(camera.aspect,.4);
   camera.fov=Math.max(48,Math.min(124,2*Math.atan(tanV)*180/Math.PI));
   camera.updateProjectionMatrix();
@@ -648,17 +800,81 @@ function resize(){
 window.addEventListener("resize",resize);
 window.addEventListener("orientationchange",function(){setTimeout(resize,60);setTimeout(resize,350);});
 if(window.visualViewport)window.visualViewport.addEventListener("resize",resize);
-var lastDraw=0;
-function animate(t){requestAnimationFrame(animate);var diff=targetRot-curRot;curRot+=diff*(reduceMotion?.35:.14);if(threeOK){room.rotation.y=curRot+(reduceMotion?0:Math.sin(t*.02)*wobble*.04);camera.rotation.y=reduceMotion?0:Math.sin(t*.0005)*.025;camera.position.y=reduceMotion?0:Math.sin(t*.0012)*.04;wobble*=.94;if(t-lastDraw>140){lastDraw=t;redraw(face().id,t);}renderer.render(scene,camera);}pollGamepad();}
+var lastT=0;
+function animate(t){
+  requestAnimationFrame(animate);
+  /* Delta-time damping: the old fixed per-frame lerp converged twice as fast
+     at 120 Hz (ProMotion) as at 60 Hz and lurched on dropped frames. An
+     exponential approach on real elapsed time feels identical everywhere. */
+  var dt=lastT?Math.min(50,t-lastT):16.7;lastT=t;
+  /* pageSwitchTimer state machine: while a switch runs, the timer counts
+     down and the eye angle eases from the old page to the new one; a switch
+     requested mid-turn retargets from wherever the eye is now. */
+  if(pageSwitch.active){
+    pageSwitch.timer-=dt;
+    var pr=1-Math.max(0,pageSwitch.timer)/pageSwitch.dur;
+    var ez=pr<.5?2*pr*pr:1-Math.pow(-2*pr+2,2)/2;
+    eyeAng=pageSwitch.from+(pageSwitch.to-pageSwitch.from)*ez;
+    if(pageSwitch.timer<=0){eyeAng=pageSwitch.to;pageSwitch.active=false;}
+  }
+  wobble*=Math.exp(-dt/200);
+  if(threeOK){
+    /* The geometry never moves: the faces stay fixed and the camera "eye"
+       (pauseCtx->eye) orbits the centre to face the current page, as
+       KaleidoSetup_Update does with the sKaleidoSetup…EyeX/EyeZ tables.
+       A static scene also re-renders the same GPU buffers every frame —
+       cheaper and steadier on mobile Safari than spinning the room. */
+    var dx=Math.sin(eyeAng),dz=-Math.cos(eyeAng);
+    camera.position.set(-dx*EYE_R,reduceMotion?0:Math.sin(t*.0012)*.04,-dz*EYE_R);
+    camera.lookAt(dx*ROOM_DP,reduceMotion?0:Math.sin(t*.004)*wobble*.05,dz*ROOM_DP);
+    /* Cursor pulse on the mesh itself — no canvas redraw, no texture upload.
+       Face textures now re-upload only when the selection actually changes. */
+    if(cursorMesh)cursorMesh.material.opacity=reduceMotion?.92:.76+.24*Math.sin(t*.007);
+    renderer.render(scene,camera);
+  }
+  pollGamepad();
+}
 resize();updatePanel();requestAnimationFrame(animate);
 
 /* ---------- NAVIGATION ---------- */
-function rotate(dir){ac();step+=dir;targetRot=step*(Math.PI*2/FACES.length);wobble=1;SFX.rotate();updatePanel();}
-function gotoFace(i){var cur=faceIdx();if(i===cur)return;var n=FACES.length,d=i-cur;if(d>n/2)d-=n;if(d<-n/2)d+=n;ac();step+=d;targetRot=step*(Math.PI*2/FACES.length);wobble=1;SFX.rotate();updatePanel();}
-function moveCursor(dir){ac();var f=face(),idx=cursors[f.id],ni=idx;if(dir==="left")ni=idx%COLS===0?idx:idx-1;if(dir==="right")ni=idx%COLS===COLS-1?idx:idx+1;if(dir==="up")ni=idx-COLS>=0?idx-COLS:idx;if(dir==="down")ni=idx+COLS<f.items.length?idx+COLS:idx;
-  if(f.id==="menu"||true){if(dir==="left"&&idx%COLS===0){rotate(-1);return;}if(dir==="right"&&idx%COLS===COLS-1){rotate(1);return;}}
-  if(ni===idx){SFX.error();return;}cursors[f.id]=ni;SFX.cursor();redraw(f.id,performance.now());updatePanel();}
-function selectIndex(idx){var f=face();if(idx===cursors[f.id]){openArticle(f.items[idx]);return;}ac();cursors[f.id]=idx;SFX.cursor();redraw(f.id,performance.now());updatePanel();}
+function rotate(dir){ac();step+=dir;startPageSwitch();wobble=1;SFX.rotate();updatePanel();}
+function gotoFace(i){var cur=faceIdx();if(i===cur)return;var n=FACES.length,d=i-cur;if(d>n/2)d-=n;if(d<-n/2)d+=n;ac();step+=d;startPageSwitch();wobble=1;SFX.rotate();updatePanel();}
+function moveCursor(dir){
+  ac();var f=face(),idx=cursorIndex(f),ni=idx;
+  if(isSlotPage(f)){
+    /* Item page, as in the original: cursorSlot walks the whole 6×4 slot
+       grid (cursorPoint / cursorX / cursorY) — over filled AND empty
+       slots alike — and pushing past the left or right edge turns the
+       page. Vertical moves step a full row (±COLS slots), even onto
+       slots with nothing in them. */
+    if(dir==="left"){if(idx%COLS===0){rotate(-1);return;}ni=idx-1;}
+    else if(dir==="right"){if(idx%COLS===COLS-1){rotate(1);return;}ni=idx+1;}
+    else if(dir==="up")ni=idx-COLS>=0?idx-COLS:idx;
+    else if(dir==="down")ni=idx+COLS<SLOTS?idx+COLS:idx;
+  }else{
+    /* Node pages: the cursor follows THIS face's sCursorPointLinks
+       adjacency table, hopping from point to linked point — never cell
+       by cell, never ±COLS. A direction with no link (-1) leaves the
+       cursor where it is. */
+    var link=sCursorPointLinks[f.id][idx];
+    ni=link?link[dir]:idx;
+    if(ni===undefined||ni===null||ni<0)ni=idx;
+  }
+  if(ni===idx){SFX.error();return;}
+  setCursorIndex(f,ni);SFX.cursor();redraw(f.id,performance.now());updatePanel();
+}
+/* idx is a SLOT on the slot page and a POINT on node pages — the same
+   index space the grid/walls draw in, so taps, clicks and keys agree. */
+function selectIndex(idx){
+  var f=face();
+  if(idx===cursorIndex(f)){openCurrent();return;}
+  ac();setCursorIndex(f,idx);SFX.cursor();redraw(f.id,performance.now());updatePanel();
+}
+function openCurrent(){
+  var id=curId();
+  if(!id){ac();SFX.error();toast("Espaço vazio — como um item ainda não obtido.");return;}
+  openArticle(id);
+}
 
 /* ---------- SUBPAGE (modal) ---------- */
 var sheet=document.getElementById("sheet"),scrim=document.getElementById("scrim"),sheetOpen=false,lastFocus=null;
@@ -696,7 +912,7 @@ function closeSheet(){if(!sheetOpen)return;ac();SFX.back();sheet.classList.remov
 document.getElementById("sheetClose").addEventListener("click",closeSheet);
 document.getElementById("sheetBack").addEventListener("click",closeSheet);
 scrim.addEventListener("click",closeSheet);
-document.getElementById("openBtn").addEventListener("click",function(){openArticle(curId());});
+document.getElementById("openBtn").addEventListener("click",function(){openCurrent();});
 
 /* ---------- TOUCH on the cube ---------- */
 function handleTap(cx,cy){
@@ -705,14 +921,16 @@ function handleTap(cx,cy){
   var v=new THREE.Vector2(((cx-rect.left)/rect.width)*2-1,-((cy-rect.top)/rect.height)*2+1);
   var rc=new THREE.Raycaster();rc.setFromCamera(v,camera);
   var hits=rc.intersectObjects(wallMeshes,false);if(!hits.length)return;
-  var id=null;for(var k in walls){if(walls[k]===hits[0].object){id=k;break;}}
+  var id=hits[0].object.userData.faceId||null;
   if(!id||id==="top"||id==="bottom")return;
   var f=face();
   if(id!==f.id){gotoFace(FACES.map(function(x){return x.id;}).indexOf(id));return;}
-  var uv=hits[0].uv;if(!uv)return;
-  var tx=uv.x*1024,ty=(1-uv.y)*1024,idx=-1;
+  /* the hit point in the wall group's local space → canvas pixels */
+  var lp=walls[id].worldToLocal(hits[0].point.clone());
+  var tx=(lp.x/6+.5)*1024,ty=(.5-lp.y/6)*1024,idx=-1;
   for(var i=0;i<SLOTS;i++){var r=cellRect(i);if(tx>=r.x&&tx<=r.x+r.w&&ty>=r.y&&ty<=r.y+r.h){idx=i;break;}}
   if(idx>=0&&idx<f.items.length)selectIndex(idx);
+  else if(idx>=f.items.length&&isSlotPage(f))selectIndex(idx); /* slot cursor may rest on empty slots */
   else if(idx>=f.items.length){ac();SFX.error();toast("Espaço vazio — como um item ainda não obtido.");}
 }
 var stage=document.getElementById("stage"),px=null,py=null;
@@ -727,13 +945,13 @@ document.addEventListener("keydown",function(e){
   else if(e.key==="ArrowDown"){moveCursor("down");e.preventDefault();}
   else if(e.key==="ArrowLeft"){moveCursor("left");e.preventDefault();}
   else if(e.key==="ArrowRight"){moveCursor("right");e.preventDefault();}
-  else if(e.key==="Enter"){openArticle(curId());}
+  else if(e.key==="Enter"){openCurrent();}
   else if(e.key==="Escape"){toast("Você já está no menu — ele é o site inteiro.");}
 });
 
 /* ---------- GAMEPAD (extra) ---------- */
 var gpPrev={};
-function pollGamepad(){var gps=navigator.getGamepads?navigator.getGamepads():[];var gp=null;for(var i=0;i<gps.length;i++)if(gps[i]){gp=gps[i];break;}if(!gp)return;function edge(idx,fn){var v=gp.buttons[idx]&&gp.buttons[idx].pressed;if(v&&!gpPrev[idx])fn();gpPrev[idx]=v;}edge(4,function(){rotate(-1);});edge(5,function(){rotate(1);});edge(14,function(){moveCursor("left");});edge(15,function(){moveCursor("right");});edge(12,function(){moveCursor("up");});edge(13,function(){moveCursor("down");});edge(0,function(){if(!sheetOpen)openArticle(curId());});edge(1,function(){if(sheetOpen)closeSheet();});}
+function pollGamepad(){var gps=navigator.getGamepads?navigator.getGamepads():[];var gp=null;for(var i=0;i<gps.length;i++)if(gps[i]){gp=gps[i];break;}if(!gp)return;function edge(idx,fn){var v=gp.buttons[idx]&&gp.buttons[idx].pressed;if(v&&!gpPrev[idx])fn();gpPrev[idx]=v;}edge(4,function(){rotate(-1);});edge(5,function(){rotate(1);});edge(14,function(){moveCursor("left");});edge(15,function(){moveCursor("right");});edge(12,function(){moveCursor("up");});edge(13,function(){moveCursor("down");});edge(0,function(){if(!sheetOpen)openCurrent();});edge(1,function(){if(sheetOpen)closeSheet();});}
 })();
 </script>
 </body>

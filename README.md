@@ -30,6 +30,15 @@ menu.
 - **Tela cheia por dispositivo:** o palco ocupa 100% da viewport (100dvw /
   100dvh), com as áreas seguras aplicadas por dentro, nos elementos, e a
   câmera recalculando o campo de visão conforme a proporção do aparelho.
+  Artefatos mantidos dentro da viewport (sem nada vazando para fora da tela
+  no Safari) e rotações com easing mais suave.
+- **Câmera em órbita (Kaleido Scope):** as faces ficam fixas e é o "olho" da
+  câmera que orbita o centro para encarar cada face — como no código original
+  do jogo (`PauseContext`, `pageSwitchTimer`, documentado no item
+  "PauseContext e o RegEditor", selo Verificado, fonte DeepWiki) — em vez
+  da sala girar. Cada fundo de face é montado como grade 3×5 de 15 quads
+  texturizados (`PAGE_BG_QUADS = 15`), e o cursor tem comportamento distinto
+  por página: grade 6×4 na face O Menu e navegação por nós nas demais faces.
 - **Subpáginas:** cada item abre uma subpágina (em folha modal) com um deep
   dive pesquisado sobre aquele menu: o Kaleido Scope, a linhagem nos Zeldas
   seguintes, o remake de 3DS que abandonou o cubo, falas verificadas dos
